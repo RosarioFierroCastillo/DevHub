@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "brand": {
+    "name": "Utilerías TI",
+    "shortName": "TI Tools",
+    "tagline": "Herramientas para resolver tareas cotidianas",
+    "logoUrl": "/branding/logo.svg",
+    "faviconUrl": "/branding/favicon.svg",
+    "contactUrl": null,
+    "privacyUrl": "/privacidad",
+    "termsUrl": "/terminos"
+  },
+  "theme": {
+    "light": {
+      "primary": "#1d4ed8",
+      "background": "#f8fafc",
+      "surface": "#ffffff",
+      "text": "#0f172a",
+      "muted": "#475569",
+      "border": "#cbd5e1",
+      "accent": "#0e7490",
+      "success": "#15803d",
+      "warning": "#a16207",
+      "danger": "#b91c1c"
+    },
+    "dark": {
+      "primary": "#93c5fd",
+      "background": "#0f172a",
+      "surface": "#1e293b",
+      "text": "#f8fafc",
+      "muted": "#cbd5e1",
+      "border": "#475569",
+      "accent": "#67e8f9",
+      "success": "#86efac",
+      "warning": "#fde047",
+      "danger": "#fca5a5"
+    },
+    "fontFamily": "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+    "radius": "8px",
+    "defaultMode": "system"
+  },
+  "locale": {
+    "default": "es-MX",
+    "supported": ["es-MX", "en"]
+  },
+  "features": {
+    "maxEnabledPhase": 1,
+    "networkTools": false,
+    "telemetry": false,
+    "overrides": {}
+  }
+}

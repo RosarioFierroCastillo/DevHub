@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build outputs
+apps/web/dist/
+apps/web/coverage/
+apps/web/playwright-report/
+apps/web/test-results/
+apps/api/**/bin/
+apps/api/**/obj/
+apps/api/**/TestResults/
+
+# Environment & secrets (NEVER commit secrets)
+.env
+.env.*
+!.env.example
+infra/secrets/
+*.pfx
+*.pem
+*.key
+
+# IDE & OS
+.vs/
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+*.log

@@ -1,0 +1,31 @@
+import type { ToolManifest } from '@/core/contracts';
+
+export const f108Manifest: ToolManifest = {
+  id: 'F1-08',
+  slug: 'json-a-clases-csharp',
+  category: 'text-code',
+  phase: 1,
+  execution: 'local',
+  version: '1.0.0',
+  titleKey: 'f108.title',
+  descriptionKey: 'f108.description',
+  keywords: [
+    'json',
+    'csharp',
+    'c#',
+    'dotnet',
+    '.net',
+    'poco',
+    'record',
+    'class',
+    'model',
+    'dto',
+    'system.text.json',
+    'newtonsoft',
+    'jsonpropertyname',
+    'jsonproperty',
+    'clases c#',
+    'generador modelos',
+  ],
+  iconName: 'FileCode2',
+};

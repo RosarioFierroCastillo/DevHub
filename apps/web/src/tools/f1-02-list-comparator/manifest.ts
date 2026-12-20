@@ -1,0 +1,31 @@
+import type { ToolManifest } from '@/core/contracts';
+
+export const f102Manifest: ToolManifest = {
+  id: 'F1-02',
+  slug: 'comparador-listas',
+  category: 'lists-tables',
+  phase: 1,
+  execution: 'local',
+  version: '1.0.0',
+  titleKey: 'f102.title',
+  descriptionKey: 'f102.description',
+  keywords: [
+    'comparar',
+    'compare',
+    'listas',
+    'lists',
+    'conjuntos',
+    'sets',
+    'interseccion',
+    'intersection',
+    'diferencia',
+    'difference',
+    'solo a',
+    'solo b',
+    'only a',
+    'only b',
+    'union',
+    'duplicados',
+  ],
+  iconName: 'GitCompare',
+};

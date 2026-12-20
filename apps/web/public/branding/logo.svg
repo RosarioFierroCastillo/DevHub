@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none" role="img" aria-label="Brand Logo">
+  <rect x="2" y="2" width="36" height="36" rx="9" fill="#1d4ed8"/>
+  <path d="M12 15L17 20L12 25" stroke="#ffffff" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M21 25H28" stroke="#67e8f9" stroke-width="2.75" stroke-linecap="round"/>
+</svg>

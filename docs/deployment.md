@@ -1,0 +1,107 @@
+# Guía de Despliegue en VPS, Respaldos y Operación — Fase 1 (MVP)
+
+**Arquitectura:** Docker Compose + Caddy (HTTPS automático) + Frontend Estático + ASP.NET Core 8 API + PostgreSQL 16
+
+---
+
+## 1. Requisitos Recomendados del VPS
+
+- **Dimensionamiento orientativo inicial (MVP):** 2 vCPU, 4 GB RAM, 40–60 GB SSD NVMe, Ubuntu Server 24.04 LTS o Debian 12.
+- **Software requerido:** Docker Engine `>= 26.x` y Docker Compose Plugin `>= 2.27.x`, `curl`, `tar`, `sha256sum`, `ufw` (o firewall equivalente del proveedor).
+- **Firewall y Red:**
+  - Publicar únicamente puertos TCP `80` (HTTP/ACME), TCP/UDP `443` (HTTPS/HTTP3) y puerto SSH restringido por llaves Ed25519 e IP administrativa.
+  - **Nunca** publicar el puerto `5432` de PostgreSQL ni el puerto `8080` interno de `api`/`web`.
+- **DNS:** Configurar registros `A` y `AAAA` del dominio definitivo apuntando a la IP pública del VPS antes de activar HTTPS en producción.
+
+---
+
+## 2. Configuración Inicial y Secretos en Producción
+
+Desde la raíz del repositorio en el VPS (`/opt/platform` o ruta elegida):
+
+```bash
+# 1. Crear archivo de variables de producción a partir de la plantilla
+cp .env.example .env.prod
+
+# 2. Editar APP_DOMAIN y TLS_EMAIL con el dominio y correo reales
+# Ejemplo en .env.prod:
+# APP_DOMAIN=herramientas.tudominio.com
+# TLS_EMAIL=operaciones@tudominio.com
+# POSTGRES_DB=platform_meta
+# POSTGRES_USER=platform_app
+
+# 3. Generar secreto fuerte para PostgreSQL fuera de Git con permisos 0600
+mkdir -p infra/secrets
+openssl rand -base64 36 | tr -d '\n' > infra/secrets/postgres_password.txt
+chmod 600 infra/secrets/postgres_password.txt
+chmod +x infra/postgres/init-app-role.sh infra/scripts/*.sh
+```
+
+---
+
+## 3. Personalización de Identidad Comercial sin Recompilar (White-Label)
+
+La identidad de marca se monta en producción como volumen de solo lectura (`:ro`) sobre el contenedor `web`:
+- Configuración: `apps/web/public/config/brand.json`
+- Logotipo y favicon: `apps/web/public/branding/logo.svg` y `favicon.svg`
+
+Para cambiar nombre comercial, colores, tipografía permitida o enlaces legales en caliente:
+1. Edita `apps/web/public/config/brand.json` y/o reemplaza los archivos SVG en `apps/web/public/branding/`.
+2. Recarga la página en el navegador (`brand.json` se sirve con `Cache-Control: no-cache, must-revalidate`). **No requiere reconstruir imágenes Docker.**
+
+---
+
+## 4. Despliegue Controlado y Orden de Migraciones
+
+En `infra/compose.prod.yml`, el servicio `api` declara `depends_on` sobre el contenedor efímero `migrator` (`service_completed_successfully`), y `caddy` espera a los *healthchecks* de `api` y `web`. Esto garantiza que **ningún tráfico externo llegue al API antes de completar las migraciones de PostgreSQL**.
+
+```bash
+# Validar sintaxis y variables antes de aplicar cambios
+docker compose --env-file .env.prod -f infra/compose.prod.yml config -q
+
+# Ejecutar flujo completo (respaldo -> build -> migración -> arranque -> smoke tests)
+./infra/scripts/deploy.sh
+
+# Verificar estado de contenedores y healthchecks
+docker compose --env-file .env.prod -f infra/compose.prod.yml ps
+```
+
+---
+
+## 5. Entorno Local con Docker Compose
+
+```bash
+cp .env.example .env
+# Ajustar POSTGRES_PASSWORD en .env con una contraseña local de desarrollo
+docker compose up -d --build
+BASE_URL=http://127.0.0.1:8088 ./infra/scripts/smoke-test.sh
+```
+
+---
+
+## 6. Respaldos, Restauración y Rollback
+
+### 6.1 Respaldo Automatizable (`pg_dump` + Marca + SHA-256)
+```bash
+./infra/scripts/backup.sh
+```
+Genera en `./backups/<UTC_TIMESTAMP>/`:
+- `postgres_meta.dump` (volcado binario personalizado `pg_dump --format=custom`)
+- `branding_config.tar.gz` (`brand.json` + carpeta `branding/`)
+- `SHA256SUMS`
+
+> **Política recomendada:** Cifrar el directorio generado con `age` o `gpg` y sincronizarlo a almacenamiento externo fuera del VPS. No existen datos de usuarios que respaldar porque las herramientas locales no persisten entradas.
+
+### 6.2 Restauración Verificada
+```bash
+./infra/scripts/restore.sh ./backups/<UTC_TIMESTAMP>
+```
+
+### 6.3 Procedimiento de Rollback de Release
+1. Identificar el commit o etiqueta estable anterior (`git checkout <tag-anterior>`).
+2. Si la versión fallida introdujo migraciones de esquema incompatibles, restaurar el respaldo previo mediante `./infra/scripts/restore.sh ./backups/<TIMESTAMP_PREVIO>`.
+3. Reconstruir y levantar la versión estable:
+   ```bash
+   docker compose --env-file .env.prod -f infra/compose.prod.yml up -d --build
+   ./infra/scripts/smoke-test.sh
+   ```

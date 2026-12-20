@@ -1,0 +1,30 @@
+import type { ToolManifest } from '@/core/contracts';
+
+export const f109Manifest: ToolManifest = {
+  id: 'F1-09',
+  slug: 'formateador-sql',
+  category: 'sql-data',
+  phase: 1,
+  execution: 'local',
+  version: '1.0.0',
+  titleKey: 'f109.title',
+  descriptionKey: 'f109.description',
+  keywords: [
+    'sql',
+    'formatter',
+    'format',
+    'prettify',
+    'beautify',
+    'postgresql',
+    'postgres',
+    'sql server',
+    'tsql',
+    't-sql',
+    'select',
+    'indent',
+    'formateador sql',
+    'indentar sql',
+    'consultas sql',
+  ],
+  iconName: 'AlignLeft',
+};

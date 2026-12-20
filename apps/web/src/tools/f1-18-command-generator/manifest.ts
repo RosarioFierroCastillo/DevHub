@@ -1,0 +1,33 @@
+import type { ToolManifest } from '@/core/contracts';
+
+export const f118Manifest: ToolManifest = {
+  id: 'F1-18',
+  slug: 'generador-comandos',
+  category: 'ops-diagnostics',
+  phase: 1,
+  execution: 'local',
+  version: '1.0.0',
+  titleKey: 'f118.title',
+  descriptionKey: 'f118.description',
+  keywords: [
+    'cmd',
+    'powershell',
+    'robocopy',
+    'ipconfig',
+    'netstat',
+    'ping',
+    'nslookup',
+    'findstr',
+    'select-string',
+    'get-childitem',
+    'sha256',
+    'certutil',
+    'get-filehash',
+    'test-netconnection',
+    'comandos',
+    'terminal',
+    'consola',
+    'diagnostico',
+  ],
+  iconName: 'Terminal',
+};

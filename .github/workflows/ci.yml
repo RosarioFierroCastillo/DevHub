@@ -1,0 +1,64 @@
+name: CI — Phase 1 Quality & Security Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  web-verify:
+    name: Frontend (Lint, Typecheck, Audit, Vitest, Build, E2E)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20.18.1"
+          cache: "npm"
+          cache-dependency-path: apps/web/package-lock.json
+      - run: npm ci
+      - run: npm audit --audit-level=moderate
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test:run
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+
+  api-verify:
+    name: Backend (.NET 8 Build & xUnit with Real PostgreSQL 16)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16.6-alpine
+        env:
+          POSTGRES_DB: platform_test
+          POSTGRES_USER: platform_app
+          POSTGRES_PASSWORD: ci_ephemeral_test_pw
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 5
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - run: dotnet restore
+      - run: dotnet build --configuration Release --no-restore
+      - name: Run xUnit tests against real PostgreSQL 16
+        env:
+          TEST_POSTGRES_CONNECTION_STRING: "Host=127.0.0.1;Port=5432;Database=platform_test;Username=platform_app;Password=ci_ephemeral_test_pw"
+        run: dotnet test --configuration Release --no-build --verbosity normal

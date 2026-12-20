@@ -1,0 +1,303 @@
+<script setup lang="ts">
+import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { RouterLink, useRoute, useRouter } from 'vue-router';
+import type { SupportedLocale, ToolCategory } from '@/core/contracts';
+import type { ThemeMode } from '@/config/brandSchema';
+import { CATEGORY_ORDER } from '@/i18n/messages';
+import { useI18n } from '@/i18n/useI18n';
+import { useAppStore } from '@/stores/appStore';
+import CommandPaletteModal from '@/components/layout/CommandPaletteModal.vue';
+import {
+  Menu,
+  X,
+  Search,
+  Sun,
+  Moon,
+  Monitor,
+  Globe,
+  LayoutGrid,
+  Database,
+  Table2,
+  FileCode2,
+  KeyRound,
+  Clock,
+  Terminal,
+} from '@lucide/vue';
+
+const store = useAppStore();
+const route = useRoute();
+const router = useRouter();
+const { t } = useI18n();
+
+const mobileSidebarOpen = ref(false);
+const logoFailed = ref(false);
+
+const categoryIcons: Record<ToolCategory, unknown> = {
+  'sql-data': Database,
+  'lists-tables': Table2,
+  'text-code': FileCode2,
+  'encoding-crypto': KeyRound,
+  'time-calc': Clock,
+  'ops-diagnostics': Terminal,
+};
+
+function handleGlobalKeyDown(e: KeyboardEvent): void {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault();
+    store.commandPaletteOpen = !store.commandPaletteOpen;
+  }
+}
+
+onMounted(() => {
+  window.addEventListener('keydown', handleGlobalKeyDown);
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', handleGlobalKeyDown);
+});
+
+function cycleTheme(): void {
+  const order: ThemeMode[] = ['light', 'dark', 'system'];
+  const idx = order.indexOf(store.themeMode);
+  const next = order[(idx + 1) % order.length] ?? 'system';
+  store.setThemeMode(next);
+}
+
+function onLocaleChange(event: Event): void {
+  const value = (event.target as HTMLSelectElement).value as SupportedLocale;
+  store.setLocale(value);
+}
+
+function navigateCategory(cat: ToolCategory | 'all'): void {
+  mobileSidebarOpen.value = false;
+  if (cat === 'all') {
+    router.push({ path: '/' });
+  } else {
+    router.push({ path: '/', query: { cat } });
+  }
+}
+</script>
+
+<template>
+  <div class="min-h-screen flex flex-col bg-background text-text">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 bg-surface/95 backdrop-blur-xs border-b border-border">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <button
+            type="button"
+            class="lg:hidden p-2 rounded-brand border border-border text-muted hover:text-text"
+            :aria-label="t('nav.toggleSidebar')"
+            @click="mobileSidebarOpen = !mobileSidebarOpen"
+          >
+            <X v-if="mobileSidebarOpen" class="w-5 h-5" aria-hidden="true" />
+            <Menu v-else class="w-5 h-5" aria-hidden="true" />
+          </button>
+
+          <RouterLink
+            to="/"
+            class="flex items-center gap-2.5 min-w-0 group"
+            data-testid="brand-home-link"
+          >
+            <img
+              v-if="!logoFailed && store.brandConfig.brand.logoUrl"
+              :src="store.brandConfig.brand.logoUrl"
+              :alt="store.brandConfig.brand.name"
+              class="w-8 h-8 rounded-brand shrink-0 object-contain"
+              @error="logoFailed = true"
+            />
+            <div class="min-w-0">
+              <span
+                data-testid="brand-name"
+                class="block font-bold text-base leading-tight text-text group-hover:text-primary transition-colors truncate"
+              >
+                {{ store.brandConfig.brand.name }}
+              </span>
+              <span
+                data-testid="brand-tagline"
+                class="hidden sm:block text-xs text-muted truncate max-w-xs"
+              >
+                {{ store.brandConfig.brand.tagline }}
+              </span>
+            </div>
+          </RouterLink>
+        </div>
+
+        <!-- Quick Search Trigger + Controls -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <button
+            type="button"
+            data-testid="btn-open-command-palette"
+            class="inline-flex items-center gap-2 px-3 py-1.5 text-xs sm:text-sm text-muted bg-background border border-border rounded-brand hover:border-primary transition-colors"
+            :aria-label="t('nav.openSearch')"
+            @click="store.commandPaletteOpen = true"
+          >
+            <Search class="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span class="hidden md:inline">{{ t('nav.searchPlaceholder') }}</span>
+            <kbd
+              class="hidden sm:inline-block px-1.5 py-0.5 text-[11px] font-mono border border-border rounded-brand bg-surface"
+            >
+              Ctrl+K
+            </kbd>
+          </button>
+
+          <!-- Locale selector -->
+          <div
+            v-if="store.brandConfig.locale.supported.length > 1"
+            class="relative inline-flex items-center"
+          >
+            <Globe
+              class="w-4 h-4 text-muted absolute left-2.5 pointer-events-none"
+              aria-hidden="true"
+            />
+            <select
+              :value="store.locale"
+              :aria-label="t('nav.locale.label')"
+              data-testid="locale-selector"
+              class="pl-8 pr-3 py-1.5 text-xs font-medium bg-surface border border-border rounded-brand text-text hover:border-primary cursor-pointer"
+              @change="onLocaleChange"
+            >
+              <option
+                v-for="loc in store.brandConfig.locale.supported"
+                :key="loc"
+                :value="loc"
+              >
+                {{ loc === 'es-MX' ? 'ES-MX' : 'EN' }}
+              </option>
+            </select>
+          </div>
+
+          <!-- Theme toggle -->
+          <button
+            type="button"
+            data-testid="theme-toggle-btn"
+            class="p-2 rounded-brand border border-border bg-surface text-text hover:border-primary transition-colors"
+            :title="t(`nav.theme.${store.themeMode}`)"
+            :aria-label="t(`nav.theme.${store.themeMode}`)"
+            @click="cycleTheme"
+          >
+            <Sun v-if="store.themeMode === 'light'" class="w-4 h-4" aria-hidden="true" />
+            <Moon v-else-if="store.themeMode === 'dark'" class="w-4 h-4" aria-hidden="true" />
+            <Monitor v-else class="w-4 h-4" aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Body with collapsible category sidebar -->
+    <div class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex gap-6">
+      <aside
+        :class="
+          mobileSidebarOpen
+            ? 'fixed inset-y-16 left-0 z-20 w-64 bg-surface border-r border-border p-4 overflow-y-auto lg:static lg:block lg:w-60 lg:bg-transparent lg:border-none lg:p-0'
+            : 'hidden lg:block lg:w-60 shrink-0'
+        "
+        :aria-label="t('nav.categories')"
+      >
+        <nav class="space-y-1">
+          <button
+            type="button"
+            data-testid="sidebar-cat-all"
+            class="w-full flex items-center gap-2.5 px-3 py-2 text-sm font-medium rounded-brand transition-colors text-left"
+            :class="
+              route.path === '/' && !route.query.cat
+                ? 'bg-primary text-background'
+                : 'text-text hover:bg-surface'
+            "
+            @click="navigateCategory('all')"
+          >
+            <LayoutGrid class="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>{{ t('nav.allTools') }}</span>
+          </button>
+
+          <div class="pt-3 pb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-muted">
+            {{ t('nav.categories') }}
+          </div>
+
+          <button
+            v-for="cat in CATEGORY_ORDER"
+            :key="cat"
+            type="button"
+            :data-testid="`sidebar-cat-${cat}`"
+            class="w-full flex items-center gap-2.5 px-3 py-2 text-sm rounded-brand transition-colors text-left"
+            :class="
+              route.path === '/' && route.query.cat === cat
+                ? 'bg-primary text-background font-medium'
+                : 'text-text hover:bg-surface'
+            "
+            @click="navigateCategory(cat)"
+          >
+            <component :is="categoryIcons[cat]" class="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span class="truncate">{{ t(`cat.${cat}`) }}</span>
+          </button>
+        </nav>
+      </aside>
+
+      <!-- Main View Area -->
+      <main class="flex-1 min-w-0">
+        <slot />
+      </main>
+    </div>
+
+    <!-- Footer driven solely by brandConfig -->
+    <footer class="border-t border-border bg-surface mt-auto">
+      <div
+        class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-muted"
+      >
+        <div class="flex items-center gap-2">
+          <span class="font-semibold text-text">{{ store.brandConfig.brand.shortName }}</span>
+          <span>·</span>
+          <span>{{ t('exec.localHint') }}</span>
+        </div>
+
+        <nav class="flex items-center gap-4">
+          <RouterLink
+            v-if="store.brandConfig.brand.privacyUrl?.startsWith('/')"
+            :to="store.brandConfig.brand.privacyUrl"
+            class="hover:text-primary transition-colors"
+          >
+            {{ t('nav.privacy') }}
+          </RouterLink>
+          <a
+            v-else-if="store.brandConfig.brand.privacyUrl"
+            :href="store.brandConfig.brand.privacyUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hover:text-primary transition-colors"
+          >
+            {{ t('nav.privacy') }}
+          </a>
+
+          <RouterLink
+            v-if="store.brandConfig.brand.termsUrl?.startsWith('/')"
+            :to="store.brandConfig.brand.termsUrl"
+            class="hover:text-primary transition-colors"
+          >
+            {{ t('nav.terms') }}
+          </RouterLink>
+          <a
+            v-else-if="store.brandConfig.brand.termsUrl"
+            :href="store.brandConfig.brand.termsUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hover:text-primary transition-colors"
+          >
+            {{ t('nav.terms') }}
+          </a>
+
+          <a
+            v-if="store.brandConfig.brand.contactUrl"
+            :href="store.brandConfig.brand.contactUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hover:text-primary transition-colors"
+          >
+            {{ t('nav.contact') }}
+          </a>
+        </nav>
+      </div>
+    </footer>
+
+    <CommandPaletteModal />
+  </div>
+</template>

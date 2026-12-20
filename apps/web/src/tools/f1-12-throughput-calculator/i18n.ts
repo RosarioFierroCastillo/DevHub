@@ -1,0 +1,46 @@
+import type { SupportedLocale } from '@/core/contracts';
+
+export const f112Messages: Record<SupportedLocale, Record<string, string>> = {
+  'es-MX': {
+    'f112.title': 'Calculadora de procesamiento',
+    'f112.description':
+      'Calcula tiempo total ideal, rondas discretas ceil(N/W), tasa efectiva y aprovechamiento de trabajadores en paralelo.',
+    'f112.itemCount': 'Cantidad de elementos (N)',
+    'f112.duration': 'Duración por elemento',
+    'f112.unit': 'Unidad de duración',
+    'f112.workers': 'Trabajadores paralelos (W)',
+    'f112.unit.ms': 'Milisegundos (ms)',
+    'f112.unit.s': 'Segundos (s)',
+    'f112.unit.min': 'Minutos (min)',
+    'f112.unit.h': 'Horas (h)',
+    'f112.totalIdeal': 'Tiempo total ideal',
+    'f112.waves': 'Rondas discretas ceil(N / W)',
+    'f112.utilization': 'Aprovechamiento de trabajadores',
+    'f112.rateTitle': 'Capacidad y tasa efectiva',
+    'f112.breakdown': 'Equivalencia desglosada',
+    'f112.itemsPerSec': 'elem/s',
+    'f112.itemsPerMin': 'elem/min',
+    'f112.itemsPerHour': 'elem/h',
+  },
+  en: {
+    'f112.title': 'Throughput & Concurrency Calculator',
+    'f112.description':
+      'Calculates ideal total duration, discrete ceil(N/W) waves, effective throughput rate, and parallel worker utilization.',
+    'f112.itemCount': 'Item count (N)',
+    'f112.duration': 'Duration per item',
+    'f112.unit': 'Duration unit',
+    'f112.workers': 'Parallel workers (W)',
+    'f112.unit.ms': 'Milliseconds (ms)',
+    'f112.unit.s': 'Seconds (s)',
+    'f112.unit.min': 'Minutes (min)',
+    'f112.unit.h': 'Hours (h)',
+    'f112.totalIdeal': 'Ideal total time',
+    'f112.waves': 'Discrete waves ceil(N / W)',
+    'f112.utilization': 'Worker utilization',
+    'f112.rateTitle': 'Effective rate & capacity',
+    'f112.breakdown': 'Human-readable breakdown',
+    'f112.itemsPerSec': 'items/s',
+    'f112.itemsPerMin': 'items/min',
+    'f112.itemsPerHour': 'items/h',
+  },
+};

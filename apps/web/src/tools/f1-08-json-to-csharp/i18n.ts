@@ -1,0 +1,48 @@
+import type { SupportedLocale } from '@/core/contracts';
+
+export const f108Messages: Record<SupportedLocale, Record<string, string>> = {
+  'es-MX': {
+    'f108.title': 'JSON a Clases C#',
+    'f108.description':
+      'Genera clases o records C# 12 (.NET 8) tipados a partir de objetos o arreglos JSON, resolviendo palabras reservadas, colisiones, nulabilidad y atributos de mapeo.',
+    'f108.opt.rootClassName': 'Nombre de clase raíz',
+    'f108.opt.namespaceName': 'Namespace (opcional)',
+    'f108.opt.serializer': 'Atributos de serialización',
+    'f108.opt.serializer.stj': 'System.Text.Json ([JsonPropertyName])',
+    'f108.opt.serializer.newtonsoft': 'Newtonsoft.Json ([JsonProperty])',
+    'f108.opt.serializer.none': 'Ninguno (POCO limpio)',
+    'f108.opt.useRecords': 'Generar records inmutables (get; init;)',
+    'f108.opt.useNrt': 'Habilitar tipos anulables (#nullable enable)',
+    'f108.opt.sealClasses': 'Marcar tipos como sealed',
+    'f108.opt.decimalNumbers': 'Usar decimal en lugar de double para decimales',
+    'f108.input.label': 'Entrada JSON (objeto o arreglo de objetos)',
+    'f108.input.placeholder': 'Pega aquí un objeto JSON {...} o un arreglo [{...}]…',
+    'f108.output.label': 'Código C# generado',
+    'f108.btn.convert': 'Generar clases C#',
+    'f108.stats.summary': '{classes} tipos · {props} propiedades · Raíz: {root}',
+    'f108.sample.orderPayload': 'Pedido con claves especiales',
+    'f108.sample.arrayMerge': 'Arreglo con fusión de esquema',
+  },
+  en: {
+    'f108.title': 'JSON to C# Classes',
+    'f108.description':
+      'Generate strongly typed C# 12 (.NET 8) classes or records from JSON objects or arrays, resolving reserved keywords, collisions, nullability, and serializer attributes.',
+    'f108.opt.rootClassName': 'Root class name',
+    'f108.opt.namespaceName': 'Namespace (optional)',
+    'f108.opt.serializer': 'Serializer attributes',
+    'f108.opt.serializer.stj': 'System.Text.Json ([JsonPropertyName])',
+    'f108.opt.serializer.newtonsoft': 'Newtonsoft.Json ([JsonProperty])',
+    'f108.opt.serializer.none': 'None (clean POCO)',
+    'f108.opt.useRecords': 'Generate immutable records (get; init;)',
+    'f108.opt.useNrt': 'Enable nullable reference types (#nullable enable)',
+    'f108.opt.sealClasses': 'Mark types as sealed',
+    'f108.opt.decimalNumbers': 'Use decimal instead of double for fractional numbers',
+    'f108.input.label': 'JSON input (object or array of objects)',
+    'f108.input.placeholder': 'Paste a JSON object {...} or array [{...}] here…',
+    'f108.output.label': 'Generated C# source code',
+    'f108.btn.convert': 'Generate C# classes',
+    'f108.stats.summary': '{classes} types · {props} properties · Root: {root}',
+    'f108.sample.orderPayload': 'Order with special keys',
+    'f108.sample.arrayMerge': 'Array with schema merging',
+  },
+};

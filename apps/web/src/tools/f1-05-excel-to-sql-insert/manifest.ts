@@ -1,0 +1,30 @@
+import type { ToolManifest } from '@/core/contracts';
+
+export const f105Manifest: ToolManifest = {
+  id: 'F1-05',
+  slug: 'excel-csv-a-insert-sql',
+  category: 'sql-data',
+  phase: 1,
+  execution: 'local',
+  version: '1.0.0',
+  titleKey: 'f105.title',
+  descriptionKey: 'f105.description',
+  keywords: [
+    'sql',
+    'insert',
+    'excel',
+    'csv',
+    'tsv',
+    'xlsx',
+    'json',
+    'postgresql',
+    'postgres',
+    'sqlserver',
+    'mssql',
+    'importar',
+    'tabla',
+    'batch',
+    'values',
+  ],
+  iconName: 'FileSpreadsheet',
+};

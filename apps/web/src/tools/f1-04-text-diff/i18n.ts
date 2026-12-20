@@ -1,0 +1,46 @@
+import type { SupportedLocale } from '@/core/contracts';
+
+export const f104Messages: Record<SupportedLocale, Record<string, string>> = {
+  'es-MX': {
+    'f104.title': 'Comparador de textos',
+    'f104.description':
+      'Calcula diferencias exactas por línea, palabra o carácter con control de espacios, saltos de línea y exportación patch unificada.',
+    'f104.granularity': 'Nivel de comparación',
+    'f104.granularity.line': 'Por línea',
+    'f104.granularity.word': 'Por palabra',
+    'f104.granularity.char': 'Por carácter',
+    'f104.normalizeEol': 'Normalizar saltos CRLF/LF',
+    'f104.ignoreEdgeWs': 'Ignorar espacios al inicio/fin de línea',
+    'f104.ignoreCase': 'Ignorar mayúsculas/minúsculas',
+    'f104.textA': 'Texto original (A)',
+    'f104.textB': 'Texto modificado (B)',
+    'f104.placeholderA': 'Pega aquí la versión original…',
+    'f104.placeholderB': 'Pega aquí la versión modificada…',
+    'f104.identicalBadge': 'Textos idénticos (0 diferencias bajo las opciones actuales)',
+    'f104.added': 'Inserciones',
+    'f104.removed': 'Eliminaciones',
+    'f104.visualTitle': 'Vista de diferencias',
+    'f104.patchTitle': 'Salida Unified Diff (.patch)',
+  },
+  en: {
+    'f104.title': 'Text Comparator (Diff)',
+    'f104.description':
+      'Computes deterministic line, word, or character diffs with whitespace/EOL controls and unified patch export.',
+    'f104.granularity': 'Comparison granularity',
+    'f104.granularity.line': 'By line',
+    'f104.granularity.word': 'By word',
+    'f104.granularity.char': 'By character',
+    'f104.normalizeEol': 'Normalize CRLF/LF line endings',
+    'f104.ignoreEdgeWs': 'Ignore leading/trailing line whitespace',
+    'f104.ignoreCase': 'Case-insensitive comparison',
+    'f104.textA': 'Original text (A)',
+    'f104.textB': 'Modified text (B)',
+    'f104.placeholderA': 'Paste original text here…',
+    'f104.placeholderB': 'Paste modified text here…',
+    'f104.identicalBadge': 'Identical texts (0 differences under current options)',
+    'f104.added': 'Insertions',
+    'f104.removed': 'Deletions',
+    'f104.visualTitle': 'Visual differences',
+    'f104.patchTitle': 'Unified Diff output (.patch)',
+  },
+};

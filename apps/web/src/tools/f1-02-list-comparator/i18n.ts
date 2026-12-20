@@ -1,0 +1,86 @@
+import type { SupportedLocale } from '@/core/contracts';
+
+export const f102Messages: Record<SupportedLocale, Record<string, string>> = {
+  'es-MX': {
+    'f102.title': 'Comparador de listas',
+    'f102.description':
+      'Compara dos listas (A y B) para obtener elementos comunes, exclusivos de A, exclusivos de B, unión y reporte exacto de duplicados con conteo de ocurrencias.',
+    'f102.listALabel': 'Lista A',
+    'f102.listBLabel': 'Lista B',
+    'f102.listAPlaceholder': 'Pega los elementos de la Lista A…',
+    'f102.listBPlaceholder': 'Pega los elementos de la Lista B…',
+    'f102.opt.delimiter': 'Separador de elementos',
+    'f102.opt.delimiter.newline': 'Salto de línea',
+    'f102.opt.delimiter.comma': 'Coma (,)',
+    'f102.opt.delimiter.semicolon': 'Punto y coma (;)',
+    'f102.opt.delimiter.tab': 'Tabulador (TSV)',
+    'f102.opt.sortOrder': 'Orden del resultado',
+    'f102.opt.sortOrder.preserve': 'Conservar orden de aparición',
+    'f102.opt.sortOrder.asc': 'Ascendente (A→Z)',
+    'f102.opt.sortOrder.desc': 'Descendente (Z→A)',
+    'f102.opt.trimWhitespace': 'Recortar espacios extremos (trim)',
+    'f102.opt.caseSensitive': 'Distinguir mayúsculas y minúsculas',
+    'f102.opt.ignoreEmptyLines': 'Ignorar elementos vacíos',
+    'f102.kpi.listASummary': 'Lista A: {total} total · {unique} únicos · {dups} con duplicado',
+    'f102.kpi.listBSummary': 'Lista B: {total} total · {unique} únicos · {dups} con duplicado',
+    'f102.tab.common': 'En ambas (A ∩ B)',
+    'f102.tab.onlyA': 'Solo en A (A − B)',
+    'f102.tab.onlyB': 'Solo en B (B − A)',
+    'f102.tab.union': 'Unión (A ∪ B)',
+    'f102.tab.duplicatesA': 'Duplicados en A',
+    'f102.tab.duplicatesB': 'Duplicados en B',
+    'f102.tabEmpty': 'No hay elementos en esta categoría para las listas actuales.',
+    'f102.duplicateOccurrence': '{value} (×{count})',
+    'f102.copyActiveTab': 'Copiar pestaña actual',
+    'f102.downloadActiveTab': 'Descargar pestaña actual',
+    'f102.err.LIST_A_TOO_LARGE':
+      'La Lista A ({bytes}) supera el límite máximo permitido ({maxBytes}).',
+    'f102.err.LIST_B_TOO_LARGE':
+      'La Lista B ({bytes}) supera el límite máximo permitido ({maxBytes}).',
+    'f102.err.TOO_MANY_ITEMS_A':
+      'La Lista A supera el límite máximo de {maxItems} elementos.',
+    'f102.err.TOO_MANY_ITEMS_B':
+      'La Lista B supera el límite máximo de {maxItems} elementos.',
+  },
+  en: {
+    'f102.title': 'List Comparator',
+    'f102.description':
+      'Compare two lists (A and B) to extract intersection, items only in A, items only in B, union, and exact duplicate occurrence reports.',
+    'f102.listALabel': 'List A',
+    'f102.listBLabel': 'List B',
+    'f102.listAPlaceholder': 'Paste List A items here…',
+    'f102.listBPlaceholder': 'Paste List B items here…',
+    'f102.opt.delimiter': 'Item delimiter',
+    'f102.opt.delimiter.newline': 'Newline',
+    'f102.opt.delimiter.comma': 'Comma (,)',
+    'f102.opt.delimiter.semicolon': 'Semicolon (;)',
+    'f102.opt.delimiter.tab': 'Tab (TSV)',
+    'f102.opt.sortOrder': 'Result sorting',
+    'f102.opt.sortOrder.preserve': 'Preserve appearance order',
+    'f102.opt.sortOrder.asc': 'Ascending (A→Z)',
+    'f102.opt.sortOrder.desc': 'Descending (Z→A)',
+    'f102.opt.trimWhitespace': 'Trim leading/trailing whitespace',
+    'f102.opt.caseSensitive': 'Case sensitive',
+    'f102.opt.ignoreEmptyLines': 'Ignore empty items',
+    'f102.kpi.listASummary': 'List A: {total} total · {unique} unique · {dups} duplicated',
+    'f102.kpi.listBSummary': 'List B: {total} total · {unique} unique · {dups} duplicated',
+    'f102.tab.common': 'Common (A ∩ B)',
+    'f102.tab.onlyA': 'Only in A (A − B)',
+    'f102.tab.onlyB': 'Only in B (B − A)',
+    'f102.tab.union': 'Union (A ∪ B)',
+    'f102.tab.duplicatesA': 'Duplicates in A',
+    'f102.tab.duplicatesB': 'Duplicates in B',
+    'f102.tabEmpty': 'No items in this category for the current lists.',
+    'f102.duplicateOccurrence': '{value} (×{count})',
+    'f102.copyActiveTab': 'Copy current tab',
+    'f102.downloadActiveTab': 'Download current tab',
+    'f102.err.LIST_A_TOO_LARGE':
+      'List A ({bytes}) exceeds maximum allowed size ({maxBytes}).',
+    'f102.err.LIST_B_TOO_LARGE':
+      'List B ({bytes}) exceeds maximum allowed size ({maxBytes}).',
+    'f102.err.TOO_MANY_ITEMS_A':
+      'List A exceeds maximum limit of {maxItems} items.',
+    'f102.err.TOO_MANY_ITEMS_B':
+      'List B exceeds maximum limit of {maxItems} items.',
+  },
+};

@@ -1,0 +1,32 @@
+import type { ToolManifest } from '@/core/contracts';
+
+export const f107Manifest: ToolManifest = {
+  id: 'F1-07',
+  slug: 'json-formatter',
+  category: 'text-code',
+  phase: 1,
+  execution: 'local',
+  version: '1.0.0',
+  titleKey: 'f107.title',
+  descriptionKey: 'f107.description',
+  keywords: [
+    'json',
+    'formatter',
+    'format',
+    'prettify',
+    'minify',
+    'compact',
+    'validate',
+    'validator',
+    'rfc8259',
+    'duplicate keys',
+    'bigint',
+    'large numbers',
+    'formateador json',
+    'validar json',
+    'indentar',
+    'compactar',
+    'claves duplicadas',
+  ],
+  iconName: 'Braces',
+};

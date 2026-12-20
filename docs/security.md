@@ -1,0 +1,52 @@
+# Guía de Seguridad, Privacidad y Endurecimiento — Fase 1 (MVP)
+
+**Documento rector:** `ESPECIFICACION_PROYECTO.md` (Secciones 2, 3.1, 4, 8.1, 9 y 10.3)
+
+---
+
+## 1. Modelo de Privacidad y Prohibición Absoluta de IA
+
+1. **Cero IA Operativa:** La plataforma no incluye ni consume LLMs, modelos de inferencia locales o remotos, embeddings, SDKs generativos ni claves de API de inteligencia artificial. Todas las transformaciones se ejecutan mediante parsers, autómatas, reglas y algoritmos deterministas.
+2. **Procesamiento 100% Local en Fase 1:** Las 20 utilerías del MVP (`F1-01` a `F1-20`) son de modo `local` (`L`). Las entradas pegadas, archivos cargados, consultas SQL, logs y contraseñas generadas permanecen en la memoria volátil del navegador y se descartan al salir o limpiar.
+3. **Almacenamiento Local Mínimo:** `localStorage` almacena exclusivamente la clave `platform.prefs.v1` con `{ schemaVersion, themeMode, locale, favorites: string[], recents: Array<{ id, usedAt }> }`. Jamás se guardan contenidos ni parámetros sensibles en `localStorage`, `sessionStorage`, URLs, cookies ni PostgreSQL.
+4. **Transparencia de Red:** Aunque las herramientas locales no transmiten datos de entrada, el servidor VPS observa metadatos estándar de conexión HTTP (dirección IP pública, ruta solicitada y agente de usuario) al servir los activos estáticos de la aplicación. Nunca se promete anonimato absoluto de red.
+
+---
+
+## 2. Límites Operativos y Prevención de Denegación de Servicio (DoS)
+
+| Recurso | Límite por Defecto | Punto de Control |
+|---|---|---|
+| Texto plano / código / logs | `2 MiB` (`MAX_TEXT_BYTES`) | Validado en bytes UTF-8 antes de tokenizar |
+| Texto tabular (CSV / TSV / JSON) | `20 MiB` (`MAX_TABULAR_BYTES`) y `50,000` filas | Validado antes y durante el parseo sin truncar en silencio |
+| Archivos cargados (`.xlsx`, `.csv`, binarios Base64) | `25 MiB` (`MAX_FILE_BYTES`) | Validado en `<input type="file">`, motor TS y Kestrel (`MaxRequestBodySize`) |
+| Archivos `.xlsx` descomprimidos (anti-ZIP-bomb) | `60 MiB` descomprimido / máx. `256` entradas ZIP | Inspeccionado en el filtro previo de `fflate.unzipSync` antes de asignar memoria |
+| Filas SQL generadas (`IN`, `INSERT`, `UPDATE`) | `50,000` filas (`MAX_SQL_ROWS`) | Validado antes de emitir script; advierte lotes >1,000 ítems |
+| Expresiones regulares (`F1-16`) | `1,000 ms` de presupuesto CPU | Ejecutado en Web Worker aislado con `worker.terminate()` al expirar |
+| Generación CSPRNG en lote (`F1-13`, `F1-14`) | `5,000` GUIDs / `500` contraseñas | Validado en motor local |
+
+---
+
+## 3. Endurecimiento de Parsers y Salidas
+
+- **Prohibición de Ejecución Dinámica:** Reglas ESLint `no-eval`, `no-implied-eval` y `no-new-func` activas como error de compilación. Ningún texto del usuario se evalúa como código.
+- **Protección XSS:** Renderizado mediante interpolación de texto de Vue (`{{ ... }}`) y `<textarea>` planos. `F1-11` (Base64) y `F1-04` (Diff) jamás interpretan HTML decodificado. `brandSchema.ts` bloquea esquemas `javascript:`, `data:`, URLs relativas de protocolo `//`, etiquetas `< >` e inyecciones CSS `url(...)`.
+- **Protección Anti-XXE (`F1-10` y `.xlsx`):** `src/core/xml/strictXml.ts` rechaza explícitamente cualquier declaración `<!DOCTYPE`, `<!ENTITY` o referencia a entidad externa (`XML_DTD_FORBIDDEN`), sin invocar `DOMParser` con resolución externa.
+- **Protección contra Formula Injection (CSV / Excel):** Las exportaciones CSV/TSV aplican `sanitizeSpreadsheetCell` en modo seguro por defecto, anteponiendo apóstrofe (`'`) a celdas que inicien con `=`, `+`, `-` (no numéricos), `@`, `\t` o `\r`. El lector `.xlsx` ignora nodos `<f>` (fórmulas) y binarios VBA (`vbaProject.bin`).
+- **Criptografía sin Sesgo (`F1-13`, `F1-14`):** Uso exclusivo de `crypto.randomUUID()` y `crypto.getRandomValues()` con muestreo por rechazo (*rejection sampling*) y permutación Fisher-Yates criptográfica, prohibiendo semillas predecibles.
+- **Seguridad SQL y Shell (`F1-01`, `F1-05`, `F1-06`, `F1-18`):**
+  - `F1-06` prohíbe `UPDATE` sin `WHERE`, claves vacías/nulas y claves duplicadas.
+  - `F1-18` escapa argumentos según la gramática de PowerShell o CMD, rechaza metacaracteres de encadenamiento en CMD y excluye acciones destructivas o credenciales.
+
+---
+
+## 4. Cabeceras HTTP, Contenedores y Base de Datos
+
+- **Content-Security-Policy (Caddy):**
+  `default-src 'self'; script-src 'self'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'`
+- **Cabeceras Adicionales:** `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` restrictiva y ocultamiento de cabecera `Server`.
+- **Aislamiento Docker y PostgreSQL:**
+  - Contenedores `web` (`UID 10001`) y `api` (`$APP_UID`) se ejecutan sin privilegios `root` y con `no-new-privileges:true`.
+  - PostgreSQL reside en una red interna (`internal: true`) sin salida a internet ni puertos publicados al host en `infra/compose.prod.yml`.
+  - Rol de aplicación configurado con `NOSUPERUSER NOCREATEDB NOCREATEROLE` (`infra/postgres/init-app-role.sh`) y consultas 100% parametrizadas vía EF Core / Npgsql.
+  - `ENABLE_NETWORK_TOOLS=false` y `MAX_ENABLED_PHASE=1` son forzados y validados al arranque del API; el backend aborta si se intenta habilitar herramientas de red en el build de Fase 1.
