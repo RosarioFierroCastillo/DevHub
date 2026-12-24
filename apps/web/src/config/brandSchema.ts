@@ -233,8 +233,8 @@ function validatePalette(
   return result;
 }
 
-/** Maximum phase built and authorized in this release (Phase 1 MVP) */
-export const AUTHORIZED_BUILD_MAX_PHASE = 1 as const;
+/** Maximum phase built and authorized in this release */
+export const AUTHORIZED_BUILD_MAX_PHASE = 2 as const;
 
 export function validateBrandConfig(raw: unknown): BrandValidationResult {
   const warnings: string[] = [];
@@ -332,7 +332,7 @@ export function validateBrandConfig(raw: unknown): BrandValidationResult {
       ? rawLocale.default
       : effectiveSupported[0] ?? 'es-MX';
 
-  // Clamp phase strictly to AUTHORIZED_BUILD_MAX_PHASE (Phase 1 gate)
+  // brand.json may lower the visible phase but never exceed the authorized build
   const requestedPhase =
     rawFeatures.maxEnabledPhase === 1 ||
     rawFeatures.maxEnabledPhase === 2 ||
@@ -378,7 +378,7 @@ export function validateBrandConfig(raw: unknown): BrandValidationResult {
       supported: effectiveSupported,
     },
     features: {
-      maxEnabledPhase: AUTHORIZED_BUILD_MAX_PHASE,
+      maxEnabledPhase: Math.min(requestedPhase, AUTHORIZED_BUILD_MAX_PHASE) as 1 | 2 | 3,
       networkTools: false,
       telemetry: false,
       overrides,

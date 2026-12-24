@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
 import {
+  AUTHORIZED_BUILD_MAX_PHASE,
   calculateContrastRatio,
   FALLBACK_BRAND_CONFIG,
   isSafeAssetOrLinkUrl,
@@ -63,8 +64,8 @@ describe('Brand Schema, Security & WCAG AA Validator (F1-A)', () => {
     expect(validated.config.brand.contactUrl).toBeNull();
     expect(validated.config.theme.fontFamily).toBe(FALLBACK_BRAND_CONFIG.theme.fontFamily);
     expect(validated.config.theme.radius).toBe('8px');
-    // Phase 1 gate enforced regardless of public JSON
-    expect(validated.config.features.maxEnabledPhase).toBe(1);
+    // Authorized build phase enforced regardless of public JSON
+    expect(validated.config.features.maxEnabledPhase).toBe(AUTHORIZED_BUILD_MAX_PHASE);
     expect(validated.warnings.some((w) => w.includes('WCAG AA'))).toBe(true);
   });
 });
