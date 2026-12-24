@@ -110,6 +110,8 @@ export interface SchemaToolDefinition {
   /** Fields that must be non-empty before a live tool runs */
   required?: string[];
   sensitive?: boolean;
+  /** Needs canvas or similar; covered by E2E instead of the generic unit test */
+  browserOnly?: boolean;
   fileName?: string;
   mimeType?: string;
   sample: () => Record<string, FieldValue> | Promise<Record<string, FieldValue>>;

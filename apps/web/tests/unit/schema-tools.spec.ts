@@ -25,7 +25,7 @@ describe('Schema tool catalog', () => {
     expect(new Set(keys).size).toBe(keys.length);
     const sample = await def.sample();
     for (const key of [...Object.keys(sample), ...(def.required ?? [])]) expect(keys).toContain(key);
-    if (def.execution === 'server') return;
+    if (def.execution === 'server' || def.browserOnly) return;
     const values = new ToolValues({ ...defaultValues(def), ...sample });
     for (const locale of ['es-MX', 'en'] as const) {
       const res = await def.run(values, createContext(locale));

@@ -458,7 +458,7 @@ function setText(key: string, event: Event): void {
         spellcheck="false"
         :aria-label="t('tool.stepOutput')"
         class="input-control font-mono text-xs leading-relaxed resize-y"
-        :data-testid="`${idPrefix}-text`"
+        :data-testid="`${idPrefix}-result`"
       />
     </section>
   </ToolWorkspace>
