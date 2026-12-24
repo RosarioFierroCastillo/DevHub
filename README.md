@@ -1,4 +1,4 @@
-# Plataforma Modular de Utilerías TI — Fase 1 (MVP)
+# Plataforma Modular de Utilerías TI
 
 Aplicación web modular, determinista y autocontenida para resolver en segundos tareas técnicas recurrentes de desarrollo, bases de datos, soporte, infraestructura, QA y análisis de sistemas, **sin registro obligatorio, sin dependencia de redes empresariales y sin inteligencia artificial operativa**.
 
@@ -9,8 +9,9 @@ Aplicación web modular, determinista y autocontenida para resolver en segundos 
 ## Principios Arquitectónicos
 
 - **Cero IA en ejecución:** Todas las herramientas operan mediante algoritmos deterministas, autómatas, parsers estrictos, plantillas parametrizadas y bibliotecas convencionales auditadas (con excepción explícita de CSPRNG del sistema para secretos y UUID v4).
-- **Privacidad Local-First:** Las 20 herramientas de la Fase 1 procesan íntegramente en el navegador (`execution: 'local'`). Ningún texto, archivo, consulta SQL, log o contraseña se transmite al servidor ni se almacena en `localStorage` o PostgreSQL.
+- **Privacidad Local-First:** Las 85 herramientas actuales procesan íntegramente en el navegador (`execution: 'local'`). Ningún texto, archivo, consulta SQL, log o contraseña se transmite al servidor ni se almacena en `localStorage` o PostgreSQL.
 - **Identidad Comercial 100% Configurable (White-Label):** Nombre, eslogan, logotipos, enlaces legales, idiomas y paletas claro/oscuro se cargan en tiempo de ejecución desde `apps/web/public/config/brand.json` validado con esquema y contraste WCAG 2.1 AA. En Docker se monta como volumen de solo lectura (`:ro`) para cambiar marca sin recompilar.
+- **Uso sin conexión:** Después de la primera visita, las herramientas funcionan sin internet y la página se puede instalar como aplicación (`F2-27`).
 - **Persistencia Mínima en PostgreSQL:** El backend ASP.NET Core 8.0 LTS (`/api/v1`) y PostgreSQL 16 almacenan únicamente metadatos operativos no sensibles (`app_settings` y `tool_metadata`) y exponen sondas `/health/live` y `/health/ready`.
 
 ---
@@ -51,6 +52,84 @@ Aplicación web modular, determinista y autocontenida para resolver en segundos 
 | `F1-18` | Generador de comandos | `/herramientas/generador-comandos` | Comandos y Diagnóstico |
 | `F1-19` | Analizador de logs | `/herramientas/analizador-logs` | Comandos y Diagnóstico |
 | `F1-20` | Reparador de CSV | `/herramientas/reparador-csv` | Listas, Tablas y CSV |
+
+
+## Catálogo de Fase 2 (49 utilerías locales)
+
+| ID | Herramienta | Ruta directa | Categoría |
+|---|---|---|---|
+| `F2-01` | Comparador de estructuras SQL | `/herramientas/comparador-estructuras-sql` | SQL y Bases de Datos |
+| `F2-02` | Generador de tablas temporales | `/herramientas/generador-tablas-temporales` | SQL y Bases de Datos |
+| `F2-03A` | Fechas SQL | `/herramientas/fechas-sql` | SQL y Bases de Datos |
+| `F2-03B` | Generador de WHERE | `/herramientas/generador-where` | SQL y Bases de Datos |
+| `F2-04` | JSON a SQL | `/herramientas/json-a-sql` | SQL y Bases de Datos |
+| `F2-05A` | Ordenar líneas | `/herramientas/ordenar-lineas` | Texto, Código y Formatos |
+| `F2-05B` | Concatenar líneas | `/herramientas/concatenar-lineas` | Texto, Código y Formatos |
+| `F2-05C` | Separar texto | `/herramientas/separar-texto` | Texto, Código y Formatos |
+| `F2-05D` | Limpiar texto | `/herramientas/limpiar-texto` | Texto, Código y Formatos |
+| `F2-06A` | Extractor de datos en texto | `/herramientas/extractor-patrones` | Texto, Código y Formatos |
+| `F2-06B` | Reemplazo múltiple | `/herramientas/reemplazo-multiple` | Texto, Código y Formatos |
+| `F2-06C` | Contador de texto | `/herramientas/contador-texto` | Texto, Código y Formatos |
+| `F2-07A` | Conversor de nomenclaturas | `/herramientas/conversor-nomenclaturas` | Texto, Código y Formatos |
+| `F2-07B` | Generador de consecutivos | `/herramientas/generador-consecutivos` | Listas, Tablas y CSV |
+| `F2-08A` | Visor JSON | `/herramientas/json-viewer` | Texto, Código y Formatos |
+| `F2-08B` | Conversor JSON y XML | `/herramientas/conversor-json-xml` | Texto, Código y Formatos |
+| `F2-09A` | JSON a Excel | `/herramientas/json-a-excel` | Listas, Tablas y CSV |
+| `F2-09B` | CSV a Excel | `/herramientas/csv-a-excel` | Listas, Tablas y CSV |
+| `F2-10A` | JSON a Java y TypeScript | `/herramientas/json-a-java-typescript` | Texto, Código y Formatos |
+| `F2-10B` | Generador de modelos desde tablas | `/herramientas/generador-modelos` | Texto, Código y Formatos |
+| `F2-11` | Generador de datos ficticios | `/herramientas/datos-ficticios` | Listas, Tablas y CSV |
+| `F2-12` | Decodificador JWT | `/herramientas/jwt-decoder` | Codificación y Seguridad |
+| `F2-13` | Generador de expresiones cron | `/herramientas/cron-builder` | Comandos y Diagnóstico |
+| `F2-14A` | Escapador de cadenas | `/herramientas/escapador-cadenas` | Texto, Código y Formatos |
+| `F2-14B` | Minificador de código | `/herramientas/minificador` | Texto, Código y Formatos |
+| `F2-15` | Generador cURL | `/herramientas/generador-curl` | Comandos y Diagnóstico |
+| `F2-16A` | Calculadora de subredes | `/herramientas/calculadora-subredes` | Comandos y Diagnóstico |
+| `F2-16B` | Conversor de direcciones MAC | `/herramientas/conversor-mac` | Comandos y Diagnóstico |
+| `F2-16C` | Diccionario de puertos | `/herramientas/diccionario-puertos` | Comandos y Diagnóstico |
+| `F2-17A` | Diccionario de códigos HTTP | `/herramientas/diccionario-http` | Comandos y Diagnóstico |
+| `F2-17B` | Comandos ampliados de Windows | `/herramientas/comandos-ampliados` | Comandos y Diagnóstico |
+| `F2-18A` | Unir PDF | `/herramientas/unir-pdf` | Comandos y Diagnóstico |
+| `F2-18B` | Dividir PDF | `/herramientas/dividir-pdf` | Comandos y Diagnóstico |
+| `F2-18C` | Imagen a PDF | `/herramientas/imagen-a-pdf` | Comandos y Diagnóstico |
+| `F2-19` | Conversor y compresor de imágenes | `/herramientas/conversor-imagenes` | Comandos y Diagnóstico |
+| `F2-20A` | Renombrador masivo | `/herramientas/renombrador-masivo` | Comandos y Diagnóstico |
+| `F2-20B` | Comparador de archivos | `/herramientas/comparar-archivos` | Comandos y Diagnóstico |
+| `F2-20C` | Visor de metadatos | `/herramientas/metadatos-archivos` | Comandos y Diagnóstico |
+| `F2-21` | Hash e integridad de archivos | `/herramientas/hash-archivos` | Codificación y Seguridad |
+| `F2-22A` | Evaluador de contraseñas | `/herramientas/evaluador-contrasenas` | Codificación y Seguridad |
+| `F2-22B` | Generador de claves | `/herramientas/generador-claves` | Codificación y Seguridad |
+| `F2-23` | Calculadora de transferencia | `/herramientas/calculadora-transferencia` | Tiempo y Calculadoras |
+| `F2-24` | Calculadora de almacenamiento y respaldos | `/herramientas/calculadora-almacenamiento` | Tiempo y Calculadoras |
+| `F2-25A` | Calculadora de SLA | `/herramientas/calculadora-sla` | Tiempo y Calculadoras |
+| `F2-25B` | Fechas y días hábiles | `/herramientas/dias-habiles` | Tiempo y Calculadoras |
+| `F2-25C` | Unix Timestamp | `/herramientas/unix-timestamp` | Tiempo y Calculadoras |
+| `F2-25D` | Calculadora de intervalos | `/herramientas/calculadora-intervalos` | Tiempo y Calculadoras |
+| `F2-26` | Concurrencia avanzada | `/herramientas/concurrencia-avanzada` | Tiempo y Calculadoras |
+| `F2-27` | App y uso sin conexión | `/herramientas/app-sin-conexion` | Comandos y Diagnóstico |
+
+## Catálogo de Fase 3 (16 utilerías locales)
+
+| ID | Herramienta | Ruta directa | Categoría |
+|---|---|---|---|
+| `F3-05` | Analizador de certificados | `/herramientas/analizador-certificados` | Codificación y Seguridad |
+| `F3-06` | Compresor de PDF | `/herramientas/compresor-pdf` | Comandos y Diagnóstico |
+| `F3-07A` | Anonimizador de datos | `/herramientas/anonimizador` | Texto, Código y Formatos |
+| `F3-07B` | Limpiador de logs | `/herramientas/limpiador-logs` | Comandos y Diagnóstico |
+| `F3-08` | Cifrador de archivos | `/herramientas/cifrador-archivos` | Codificación y Seguridad |
+| `F3-09` | Analizador de errores | `/herramientas/analizador-errores` | Comandos y Diagnóstico |
+| `F3-10` | Constructor de comandos | `/herramientas/constructor-comandos` | Comandos y Diagnóstico |
+| `F3-11` | Flujos de utilerías | `/herramientas/flujos` | Texto, Código y Formatos |
+| `F3-12` | Detector de formato | `/herramientas/detector-formato` | Texto, Código y Formatos |
+| `F3-13` | Casos de prueba y criterios de aceptación | `/herramientas/casos-prueba` | Texto, Código y Formatos |
+| `F3-14` | Historias, incidentes y notas de versión | `/herramientas/plantillas-documentos` | Texto, Código y Formatos |
+| `F3-15` | Comparador de documentos | `/herramientas/comparador-documentos` | Listas, Tablas y CSV |
+| `F3-16A` | Matriz de priorización | `/herramientas/matriz-priorizacion` | Tiempo y Calculadoras |
+| `F3-16B` | Listas de verificación | `/herramientas/listas-verificacion` | Texto, Código y Formatos |
+| `F3-17A` | Editor Markdown | `/herramientas/editor-markdown` | Texto, Código y Formatos |
+| `F3-17B` | Generador de diagramas | `/herramientas/generador-diagramas` | Texto, Código y Formatos |
+
+> `F3-01` a `F3-04` (IP pública, DNS, verificador de sitios y TLS) necesitan el servidor y **no están disponibles**. Ver [`docs/PROGRESO.md`](docs/PROGRESO.md).
 
 ---
 

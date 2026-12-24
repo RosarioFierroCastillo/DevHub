@@ -1,4 +1,4 @@
-# Progreso del Proyecto — Plataforma de Utilerías TI (Fase 1 MVP)
+# Progreso del Proyecto — Plataforma de Utilerías TI
 
 > Matriz maestra detallada y evidencia completa en [`docs/PROGRESO.md`](docs/PROGRESO.md) · Plan arquitectónico en [`docs/architecture/PLAN_FASE_1.md`](docs/architecture/PLAN_FASE_1.md).
 
@@ -15,4 +15,12 @@
   - `playwright test` (E2E Chromium): `4/4` suites aprobadas (catálogo 20 utilerías + búsqueda + `Ctrl+K` + i18n `es-MX`/`en` + temas; hot-swap de `brand.json` sin recompilar; verificación de `0` transmisiones de red y `0` fugas en `localStorage`; recorrido completo de las 20 rutas `/herramientas/:slug` con carga de ejemplos sintéticos sin errores).
   - `dotnet test -c Release`: `7/7` pruebas de backend aprobadas (`0` advertencias con `TreatWarningsAsErrors=true`).
   - Auditoría estática: `0` colores hexadecimales fijos en vistas/herramientas, `0` usos de `eval` / `new Function` / `v-html`, `0` dependencias o endpoints de IA.
-- **Fase 2 y Fase 3:** Bloqueadas conforme a instrucción hasta revisión y autorización explícita del propietario.
+
+## Fases 2 y 3 (2026-12-24, rama `fase-2-y-3`)
+
+- **Fase 2:** Completada, `F2-01` a `F2-27` (49 pantallas).
+- **Fase 3 local:** Completada, `F3-05` a `F3-17` (16 pantallas).
+- **Fase 3 de red, `F3-01` a `F3-04`:** No iniciada y no publicada. Requiere cambios y pruebas de seguridad en el API.
+- **Evidencia:** `eslint` y `vue-tsc` sin errores; `459/459` pruebas unitarias; `21/21` pruebas de navegador en Edge.
+- **Sin ejecutar:** API .NET, Docker, PostgreSQL y VPS.
+- **Por atender:** `npm audit` reporta 2 avisos altos en `jsdom` (solo desarrollo), que harán fallar el CI.

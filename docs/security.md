@@ -1,4 +1,4 @@
-# Guía de Seguridad, Privacidad y Endurecimiento — Fase 1 (MVP)
+# Guía de Seguridad, Privacidad y Endurecimiento
 
 **Documento rector:** `ESPECIFICACION_PROYECTO.md` (Secciones 2, 3.1, 4, 8.1, 9 y 10.3)
 
@@ -37,6 +37,15 @@
 - **Seguridad SQL y Shell (`F1-01`, `F1-05`, `F1-06`, `F1-18`):**
   - `F1-06` prohíbe `UPDATE` sin `WHERE`, claves vacías/nulas y claves duplicadas.
   - `F1-18` escapa argumentos según la gramática de PowerShell o CMD, rechaza metacaracteres de encadenamiento en CMD y excluye acciones destructivas o credenciales.
+
+- **HTML generado (`F3-17`):** Markdown se limpia con DOMPurify y una lista corta de etiquetas; las imágenes externas se reemplazan por su descripción. La vista previa usa un `iframe` con `sandbox=""`, sin scripts.
+- **Documentos de Office (`F3-15`):** solo se descomprimen las partes de texto, con máximo de 60 MiB y 5,000 entradas. Nunca se leen macros ni objetos incrustados.
+- **Cifrado de archivos (`F3-08`):** AES-256-GCM y PBKDF2 mediante Web Crypto. Formato en el [ADR 0007](decisions/0007-file-encryption-format.md). Pendiente de revisión independiente.
+- **Comandos (`F2-17`, `F3-10`):** solo generan texto. Las operaciones que borran o sincronizan salen en modo de simulación.
+- **Flujos (`F3-11`):** las recetas solo pueden nombrar pasos existentes con opciones validadas; no contienen código ni los textos del usuario.
+- **Anonimizador (`F3-07`):** trabaja con reglas y puede omitir datos. La pantalla pide revisar el resultado.
+- **Uso sin conexión (`F2-27`):** la copia local contiene solo archivos de la aplicación, nunca entradas ni resultados.
+- **Herramientas de red (`F3-01` a `F3-04`):** no publicadas; `networkTools` está fijo en `false` en la web y `ENABLE_NETWORK_TOOLS` en el API.
 
 ---
 

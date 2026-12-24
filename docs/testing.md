@@ -1,4 +1,4 @@
-# Estrategia y Ejecución de Pruebas — Fase 1 (MVP)
+# Estrategia y Ejecución de Pruebas
 
 ---
 
@@ -21,6 +21,11 @@
 4. **Pruebas End-to-End y Privacidad de Red (`Playwright` en `apps/web`):**
    - Verifican catálogo, búsqueda, atajo `Ctrl+K`, rutas directas `/herramientas/:slug`, favoritos, recientes (sin persistir payloads), cambio de idioma (`es-MX` / `en`), cambio de tema, **reemplazo de identidad `brand.json` en runtime sin recompilar**, funcionamiento sin backend e **intercepción de red confirmando 0 envíos de datos de entrada** al ejecutar utilerías locales.
 
+5. **Herramientas de Fases 2 y 3:**
+   - Cada carpeta `src/tools/f2-*` y `src/tools/f3-*` incluye `engine.spec.ts` con casos correctos, errores y límites. Los comandos generados se validan con Bash, CMD y PowerShell reales cuando existen en el equipo.
+   - `tests/unit/schema-tools.spec.ts` ejecuta el ejemplo de cada herramienta en los dos idiomas.
+   - `tests/e2e/phase2.spec.ts` recorre todas en el navegador con la CSP de producción y prueba el uso sin conexión. `tests/e2e/phase3.spec.ts` cubre PDF con fotos, cifrado, flujos y diagramas.
+
 ---
 
 ## 2. Comandos Exactos de Ejecución
@@ -36,6 +41,10 @@ npm run build
 
 # Frontend: pruebas E2E con Playwright (usa el build estático en vite preview)
 npm run test:e2e
+# Con Edge ya instalado, sin descargar otro navegador:
+$env:PW_CHANNEL = "msedge"; npm run test:e2e
+# Con Node 25 o posterior, antes de las pruebas unitarias:
+$env:NODE_OPTIONS = "--no-experimental-webstorage"
 
 # Backend: compilación estricta y suite xUnit
 cd ../api

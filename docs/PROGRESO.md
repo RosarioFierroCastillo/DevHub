@@ -1,7 +1,8 @@
 # Registro de Progreso y Evidencia — Plataforma de Utilerías TI
 
-**Fase activa:** Fase 1 (MVP — 20 herramientas locales)  
-**Fases posteriores (Fase 2 y Fase 3):** Bloqueadas hasta aprobación explícita del responsable.  
+**Fases activas en la web:** 1, 2 y 3 (85 herramientas locales).  
+**Pendiente de Fase 3:** `F3-01` a `F3-04` (herramientas de red en servidor), no publicadas.  
+**Autorización:** el 2026-12-24, `Gus05Aguilar` informó que el responsable y él autorizaron completar los pendientes. Falta que el responsable actualice la fase activa en `AGENTS.md`.  
 **IA en producción:** Prohibida y verificada como ausente (`0` dependencias / `0` endpoints de IA).
 
 ---
@@ -51,7 +52,114 @@
 
 ---
 
-## 3. Notas de Entorno Local vs. Staging/VPS
+## 3. Fases 2 y 3 (rama `fase-2-y-3`)
+
+### 3.1 Evidencia del 2026-12-24 (Windows 11, Node 26, Microsoft Edge)
+
+| Comprobación | Resultado |
+|---|---|
+| `npm run lint` | `0` errores |
+| `npm run typecheck` | `0` errores |
+| `npm run test:run` | `63` archivos, `459` pruebas aprobadas |
+| `npm run build` | Correcto. Carga inicial de unos 0.4 MB (antes unos 5.6 MB) |
+| `npm run test:e2e` (con `PW_CHANNEL=msedge`) | `21/21` aprobadas. Todas las herramientas de Fases 2 y 3 en español e inglés, con la política CSP de producción y sin peticiones externas |
+| `npm audit` | **2 avisos altos** en `jsdom`/`parse5`, solo de desarrollo. El CI usa `--audit-level=moderate`, así que fallará hasta actualizar `jsdom` |
+
+### 3.2 No ejecutado
+
+- **API .NET:** no se modificó ni se probó en esta entrega; el equipo no tiene el SDK. El API sigue limitado a la Fase 1 y su lista `/api/v1/tools` solo incluye esas 20 herramientas. La página no depende de ella.
+- **Docker, PostgreSQL y VPS:** sin ensayo. Incluye los cambios de caché en `Caddyfile.web`.
+- **Chrome, Firefox, Safari y celulares:** no se probaron en esta entrega.
+- **Revisión independiente** del cifrado (`F3-08`, ADR 0007) y de accesibilidad.
+
+### 3.3 `F3-01` a `F3-04`: no publicadas
+
+Consulta de IP pública, DNS, verificador de sitios y verificador TLS se ejecutan en el servidor. La especificación (8.1) exige probar la protección contra accesos a redes internas (SSRF), cuotas y aislamiento antes de activarlas. No aparecen en el catálogo ni simulan resultados. `ENABLE_NETWORK_TOOLS` sigue en `false`.
+
+### 3.4 Correcciones a la Fase 1
+
+- Los colores con transparencia no se aplicaban: la barra superior se veía encimada con el contenido y las diferencias no tenían fondo.
+- El editor Monaco se descargaba al abrir cualquier página; ahora solo cuando se usa.
+
+### 3.5 Matriz de Fase 2
+
+| ID | Herramienta | Ruta | Código y prueba (`apps/web/src/tools/`) | Estado |
+|---|---|---|---|---|
+| `F2-01` | Comparador de estructuras SQL | `/herramientas/comparador-estructuras-sql` | `f2-01-sql-structure-diff/` | Completado |
+| `F2-02` | Generador de tablas temporales | `/herramientas/generador-tablas-temporales` | `f2-02-temp-tables/` | Completado |
+| `F2-03A` | Fechas SQL | `/herramientas/fechas-sql` | `f2-03-sql-dates-where/` | Completado |
+| `F2-03B` | Generador de WHERE | `/herramientas/generador-where` | `f2-03-sql-dates-where/` | Completado |
+| `F2-04` | JSON a SQL | `/herramientas/json-a-sql` | `f2-04-json-to-sql/` | Completado |
+| `F2-05A` | Ordenar líneas | `/herramientas/ordenar-lineas` | `f2-05-text-operations/` | Completado |
+| `F2-05B` | Concatenar líneas | `/herramientas/concatenar-lineas` | `f2-05-text-operations/` | Completado |
+| `F2-05C` | Separar texto | `/herramientas/separar-texto` | `f2-05-text-operations/` | Completado |
+| `F2-05D` | Limpiar texto | `/herramientas/limpiar-texto` | `f2-05-text-operations/` | Completado |
+| `F2-06A` | Extractor de datos en texto | `/herramientas/extractor-patrones` | `f2-06-text-patterns/` | Completado |
+| `F2-06B` | Reemplazo múltiple | `/herramientas/reemplazo-multiple` | `f2-06-text-patterns/` | Completado |
+| `F2-06C` | Contador de texto | `/herramientas/contador-texto` | `f2-06-text-patterns/` | Completado |
+| `F2-07A` | Conversor de nomenclaturas | `/herramientas/conversor-nomenclaturas` | `f2-07-naming-sequences/` | Completado |
+| `F2-07B` | Generador de consecutivos | `/herramientas/generador-consecutivos` | `f2-07-naming-sequences/` | Completado |
+| `F2-08A` | Visor JSON | `/herramientas/json-viewer` | `f2-08-json-viewer-xml/` | Completado |
+| `F2-08B` | Conversor JSON y XML | `/herramientas/conversor-json-xml` | `f2-08-json-viewer-xml/` | Completado |
+| `F2-09A` | JSON a Excel | `/herramientas/json-a-excel` | `f2-09-excel-export/` | Completado |
+| `F2-09B` | CSV a Excel | `/herramientas/csv-a-excel` | `f2-09-excel-export/` | Completado |
+| `F2-10A` | JSON a Java y TypeScript | `/herramientas/json-a-java-typescript` | `f2-10-model-generators/` | Completado |
+| `F2-10B` | Generador de modelos desde tablas | `/herramientas/generador-modelos` | `f2-10-model-generators/` | Completado |
+| `F2-11` | Generador de datos ficticios | `/herramientas/datos-ficticios` | `f2-11-mock-data/` | Completado |
+| `F2-12` | Decodificador JWT | `/herramientas/jwt-decoder` | `f2-12-jwt-decoder/` | Completado |
+| `F2-13` | Generador de expresiones cron | `/herramientas/cron-builder` | `f2-13-cron-builder/` | Completado |
+| `F2-14A` | Escapador de cadenas | `/herramientas/escapador-cadenas` | `f2-14-escape-minify/` | Completado |
+| `F2-14B` | Minificador de código | `/herramientas/minificador` | `f2-14-escape-minify/` | Completado |
+| `F2-15` | Generador cURL | `/herramientas/generador-curl` | `f2-15-curl-generator/` | Completado |
+| `F2-16A` | Calculadora de subredes | `/herramientas/calculadora-subredes` | `f2-16-network-local/` | Completado |
+| `F2-16B` | Conversor de direcciones MAC | `/herramientas/conversor-mac` | `f2-16-network-local/` | Completado |
+| `F2-16C` | Diccionario de puertos | `/herramientas/diccionario-puertos` | `f2-16-network-local/` | Completado |
+| `F2-17A` | Diccionario de códigos HTTP | `/herramientas/diccionario-http` | `f2-17-http-commands/` | Completado |
+| `F2-17B` | Comandos ampliados de Windows | `/herramientas/comandos-ampliados` | `f2-17-http-commands/` | Completado |
+| `F2-18A` | Unir PDF | `/herramientas/unir-pdf` | `f2-18-pdf-tools/` | Completado |
+| `F2-18B` | Dividir PDF | `/herramientas/dividir-pdf` | `f2-18-pdf-tools/` | Completado |
+| `F2-18C` | Imagen a PDF | `/herramientas/imagen-a-pdf` | `f2-18-pdf-tools/` | Completado |
+| `F2-19` | Conversor y compresor de imágenes | `/herramientas/conversor-imagenes` | `f2-19-image-converter/` | Completado |
+| `F2-20A` | Renombrador masivo | `/herramientas/renombrador-masivo` | `f2-20-file-utilities/` | Completado |
+| `F2-20B` | Comparador de archivos | `/herramientas/comparar-archivos` | `f2-20-file-utilities/` | Completado |
+| `F2-20C` | Visor de metadatos | `/herramientas/metadatos-archivos` | `f2-20-file-utilities/` | Completado |
+| `F2-21` | Hash e integridad de archivos | `/herramientas/hash-archivos` | `f2-21-file-hash/` | Completado |
+| `F2-22A` | Evaluador de contraseñas | `/herramientas/evaluador-contrasenas` | `f2-22-password-keys/` | Completado |
+| `F2-22B` | Generador de claves | `/herramientas/generador-claves` | `f2-22-password-keys/` | Completado |
+| `F2-23` | Calculadora de transferencia | `/herramientas/calculadora-transferencia` | `f2-23-transfer-calculator/` | Completado |
+| `F2-24` | Calculadora de almacenamiento y respaldos | `/herramientas/calculadora-almacenamiento` | `f2-24-storage-calculator/` | Completado |
+| `F2-25A` | Calculadora de SLA | `/herramientas/calculadora-sla` | `f2-25-date-calculators/` | Completado |
+| `F2-25B` | Fechas y días hábiles | `/herramientas/dias-habiles` | `f2-25-date-calculators/` | Completado |
+| `F2-25C` | Unix Timestamp | `/herramientas/unix-timestamp` | `f2-25-date-calculators/` | Completado |
+| `F2-25D` | Calculadora de intervalos | `/herramientas/calculadora-intervalos` | `f2-25-date-calculators/` | Completado |
+| `F2-26` | Concurrencia avanzada | `/herramientas/concurrencia-avanzada` | `f2-26-advanced-concurrency/` | Completado |
+| `F2-27` | App y uso sin conexión | `/herramientas/app-sin-conexion` | `f2-27-offline-app/` | Completado |
+
+### 3.6 Matriz de Fase 3
+
+| ID | Herramienta | Ruta | Código y prueba (`apps/web/src/tools/`) | Estado |
+|---|---|---|---|---|
+| `F3-05` | Analizador de certificados | `/herramientas/analizador-certificados` | `f3-05-certificates/` | Completado |
+| `F3-06` | Compresor de PDF | `/herramientas/compresor-pdf` | `f3-06-pdf-compressor/` | Completado |
+| `F3-07A` | Anonimizador de datos | `/herramientas/anonimizador` | `f3-07-anonymizer/` | Completado |
+| `F3-07B` | Limpiador de logs | `/herramientas/limpiador-logs` | `f3-07-anonymizer/` | Completado |
+| `F3-08` | Cifrador de archivos | `/herramientas/cifrador-archivos` | `f3-08-file-encryption/` | Completado |
+| `F3-09` | Analizador de errores | `/herramientas/analizador-errores` | `f3-09-error-analyzer/` | Completado |
+| `F3-10` | Constructor de comandos | `/herramientas/constructor-comandos` | `f3-10-command-builder/` | Completado |
+| `F3-11` | Flujos de utilerías | `/herramientas/flujos` | `f3-11-workflows/` | Completado |
+| `F3-12` | Detector de formato | `/herramientas/detector-formato` | `f3-12-format-detector/` | Completado |
+| `F3-13` | Casos de prueba y criterios de aceptación | `/herramientas/casos-prueba` | `f3-13-test-cases/` | Completado |
+| `F3-14` | Historias, incidentes y notas de versión | `/herramientas/plantillas-documentos` | `f3-14-document-templates/` | Completado |
+| `F3-15` | Comparador de documentos | `/herramientas/comparador-documentos` | `f3-15-document-compare/` | Completado |
+| `F3-16A` | Matriz de priorización | `/herramientas/matriz-priorizacion` | `f3-16-prioritization/` | Completado |
+| `F3-16B` | Listas de verificación | `/herramientas/listas-verificacion` | `f3-16-prioritization/` | Completado |
+| `F3-17A` | Editor Markdown | `/herramientas/editor-markdown` | `f3-17-markdown-diagrams/` | Completado |
+| `F3-17B` | Generador de diagramas | `/herramientas/generador-diagramas` | `f3-17-markdown-diagrams/` | Completado |
+| `F3-01`–`F3-04` | Herramientas de red en servidor | — | — | No iniciado |
+
+---
+
+## 4. Notas de Entorno Local vs. Staging/VPS (Fase 1)
 
 - **Ejecutado y verificado localmente en esta estación (Windows, Node `v20.11.1`, .NET `8.0.202`):** `npm audit`, `npm run lint`, `npm run typecheck`, `npm run test:run`, `npm run build`, `dotnet build -c Release`, `dotnet test -c Release` y pruebas E2E con Chromium (`Playwright`).
 - **Pendiente de ejecutar en servidor Linux VPS / CI con demonio Docker:** `docker compose up -d --build` y `TEST_POSTGRES_CONNECTION_STRING` contra instancia viva de `postgres:16.6-alpine` (en la estación actual no se encuentra instalado el binario `docker` ni un servicio local `postgres`, por lo que conforme a la regla de honestidad de la sección 0 de `ESPECIFICACION_PROYECTO.md`, quedan preparados y automatizados en `.github/workflows/ci.yml` e `infra/scripts/deploy.sh` para su ensayo en staging).

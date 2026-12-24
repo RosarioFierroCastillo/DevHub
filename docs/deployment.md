@@ -1,4 +1,4 @@
-# Guía de Despliegue en VPS, Respaldos y Operación — Fase 1 (MVP)
+# Guía de Despliegue en VPS, Respaldos y Operación
 
 **Arquitectura:** Docker Compose + Caddy (HTTPS automático) + Frontend Estático + ASP.NET Core 8 API + PostgreSQL 16
 
@@ -48,6 +48,12 @@ La identidad de marca se monta en producción como volumen de solo lectura (`:ro
 Para cambiar nombre comercial, colores, tipografía permitida o enlaces legales en caliente:
 1. Edita `apps/web/public/config/brand.json` y/o reemplaza los archivos SVG en `apps/web/public/branding/`.
 2. Recarga la página en el navegador (`brand.json` se sirve con `Cache-Control: no-cache, must-revalidate`). **No requiere reconstruir imágenes Docker.**
+
+### 3.1 Fases visibles y uso sin conexión
+
+- `features.maxEnabledPhase` en `brand.json` decide hasta qué fase se muestra (`1`, `2` o `3`). `features.overrides` permite ocultar una herramienta, por ejemplo `{ "F3-08": false }`.
+- `/sw.js`, `/manifest.webmanifest` y `/config/brand.json` se sirven con `no-cache` (`Caddyfile.web`). Si otro proxy los guarda, los usuarios no recibirán versiones nuevas.
+- El uso sin conexión requiere HTTPS.
 
 ---
 
