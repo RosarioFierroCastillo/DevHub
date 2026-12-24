@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 import { samplePng } from '../../src/core/files/binary';
 import { phase2Tools } from '../../src/tools/phase2';
+import { phase3Tools } from '../../src/tools/phase3';
 
 // The same policy that production sends, so a library that breaks it is caught here
 const csp = /Content-Security-Policy "([^"]+)"/.exec(readFileSync(new URL('../../../../infra/Caddyfile', import.meta.url), 'utf8'))![1]!;
@@ -18,9 +19,9 @@ async function withCsp(page: Page): Promise<void> {
   });
 }
 
-test.describe('Phase 2 tools under the production policy', () => {
+test.describe('Phase 2 and 3 tools under the production policy', () => {
   test.use({ serviceWorkers: 'block' });
-  const GROUPS = 4;
+  const GROUPS = 6;
   for (let g = 0; g < GROUPS; g++) {
     test(`every tool completes its sample in both languages (${g + 1}/${GROUPS})`, async ({ page }) => {
       test.setTimeout(90_000);
@@ -29,7 +30,7 @@ test.describe('Phase 2 tools under the production policy', () => {
       page.on('pageerror', (e) => problems.push(e.message));
       page.on('console', (m) => m.type() === 'error' && problems.push(m.text()));
       page.on('request', (r) => /^(blob|data):/.test(r.url()) || r.url().startsWith('http://127.0.0.1:4173/') || problems.push(`external: ${r.url()}`));
-      for (const { manifest, definition } of phase2Tools.filter((_, i) => i % GROUPS === g)) {
+      for (const { manifest, definition } of [...phase2Tools, ...phase3Tools].filter((_, i) => i % GROUPS === g)) {
         await test.step(manifest.id, async () => {
           await page.goto(`/herramientas/${manifest.slug}`);
           const output = page.getByTestId(`${manifest.id.toLowerCase()}-output`);

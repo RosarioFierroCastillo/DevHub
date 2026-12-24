@@ -44,7 +44,7 @@
     "supported": ["es-MX", "en"]
   },
   "features": {
-    "maxEnabledPhase": 2,
+    "maxEnabledPhase": 3,
     "networkTools": false,
     "telemetry": false,
     "overrides": {}

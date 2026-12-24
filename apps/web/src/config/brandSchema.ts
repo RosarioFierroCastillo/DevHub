@@ -234,7 +234,7 @@ function validatePalette(
 }
 
 /** Maximum phase built and authorized in this release */
-export const AUTHORIZED_BUILD_MAX_PHASE = 2 as const;
+export const AUTHORIZED_BUILD_MAX_PHASE = 3 as const;
 
 export function validateBrandConfig(raw: unknown): BrandValidationResult {
   const warnings: string[] = [];
