@@ -38,3 +38,26 @@ export async function reencodeImage(bytes: Uint8Array, type: string, o: Reencode
     bitmap.close();
   }
 }
+
+/** Draws a generated SVG on a canvas. The caller must pass markup without external references. */
+export async function svgToPng(svg: string, width: number, height: number): Promise<Uint8Array | 'unsupported'> {
+  const scale = Math.min(2, 8000 / Math.max(width, height));
+  const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+  try {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(width * scale);
+    canvas.height = Math.round(height * scale);
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return 'unsupported';
+    ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
+    return blob ? new Uint8Array(await blob.arrayBuffer()) : 'unsupported';
+  } catch {
+    return 'unsupported';
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}

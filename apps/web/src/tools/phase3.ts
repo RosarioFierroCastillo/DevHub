@@ -6,5 +6,10 @@ import { f308Tool } from '@/tools/f3-08-file-encryption';
 import { f309Tool } from '@/tools/f3-09-error-analyzer';
 import { f310Tool } from '@/tools/f3-10-command-builder';
 import { f312Tool } from '@/tools/f3-12-format-detector';
+import { f313Tool } from '@/tools/f3-13-test-cases';
+import { f314Tool } from '@/tools/f3-14-document-templates';
+import { f315Tool } from '@/tools/f3-15-document-compare';
+import { f316aTool, f316bTool } from '@/tools/f3-16-prioritization';
+import { f317aTool, f317bTool } from '@/tools/f3-17-markdown-diagrams';
 
-export const phase3Tools: SchemaTool[] = [f305Tool, f306Tool, f307aTool, f307bTool, f308Tool, f309Tool, f310Tool, f312Tool];
+export const phase3Tools: SchemaTool[] = [f305Tool, f306Tool, f307aTool, f307bTool, f308Tool, f309Tool, f310Tool, f312Tool, f313Tool, f314Tool, f315Tool, f316aTool, f316bTool, f317aTool, f317bTool];
