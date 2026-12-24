@@ -95,9 +95,17 @@ interface Box {
 }
 export interface Layout {
   boxes: Box[];
-  paths: Array<{ edge: DiagramEdge; points: Array<[number, number]> }>;
+  paths: Array<{ edge: DiagramEdge; points: Array<[number, number]>; label: [number, number] }>;
   width: number;
   height: number;
+}
+
+/** Point of the same curve that toSvg draws between two bends */
+function pointAt(a: [number, number], b: [number, number], t: number, flowsDown: boolean): [number, number] {
+  const cubic = (p0: number, p1: number, p2: number, p3: number) => (1 - t) ** 3 * p0 + 3 * (1 - t) ** 2 * t * p1 + 3 * (1 - t) * t ** 2 * p2 + t ** 3 * p3;
+  const eased = (i: 0 | 1) => cubic(a[i], a[i], b[i], b[i]);
+  const middle = (i: 0 | 1) => cubic(a[i], (a[i] + b[i]) / 2, (a[i] + b[i]) / 2, b[i]);
+  return flowsDown ? [eased(0), middle(1)] : [middle(0), eased(1)];
 }
 
 /** Layered layout: break cycles, rank by longest path, order by neighbours, then place */
@@ -192,14 +200,44 @@ export function layoutDiagram(d: Diagram, direction: Direction): Layout {
   const loops = d.edges.some((e) => e.from === e.to) ? 48 : 0;
   const size: [number, number] = [widest + 48 + loops, main - gap + 24 + loops];
 
+  // Labels of connections between the same two elements go at different heights
+  const siblings = new Map<string, number[]>();
+  flow.forEach((f, i) => {
+    const key = `${Math.min(f.a, f.b)}/${Math.max(f.a, f.b)}`;
+    siblings.set(key, [...(siblings.get(key) ?? []), i]);
+  });
+  // Each side of a box shares its width among its connections, in the order of where they go
+  const cross = (i: number) => (flowsDown ? boxes[i]!.x : boxes[i]!.y);
+  const ports = new Map<string, number[]>();
+  chains.forEach((c, i) => {
+    if (c.length < 2) return;
+    for (const key of [`${c[0]}+`, `${c.at(-1)}-`]) ports.set(key, [...(ports.get(key) ?? []), i]);
+  });
+  for (const [key, list] of ports) {
+    const towards = (i: number) => cross(key.endsWith('+') ? chains[i]![1]! : chains[i]!.at(-2)!);
+    list.sort((p, q) => towards(p) - towards(q) || p - q);
+  }
+  const shiftOf = (key: string, i: number) => {
+    const list = ports.get(key)!;
+    return (list.indexOf(i) - (list.length - 1) / 2) / list.length;
+  };
   const paths = chains.map((chain, i) => {
+    const group = siblings.get(`${Math.min(flow[i]!.a, flow[i]!.b)}/${Math.max(flow[i]!.a, flow[i]!.b)}`)!;
+    const place = group.indexOf(i);
     const edge = d.edges[i]!;
     const a = boxes[chain[0]!]!;
-    if (chain.length === 1) return { edge, points: [[a.x + a.w / 2, a.y - 6], [a.x + a.w / 2 + 28, a.y - 14], [a.x + a.w / 2 + 28, a.y + 14], [a.x + a.w / 2, a.y + 6]] as Array<[number, number]> };
+    if (chain.length === 1) return { edge, points: [[a.x + a.w / 2, a.y - 6], [a.x + a.w / 2 + 28, a.y - 14], [a.x + a.w / 2 + 28, a.y + 14], [a.x + a.w / 2, a.y + 6]] as Array<[number, number]>, label: [a.x + a.w / 2 + 28, a.y] as [number, number] };
     const z = boxes[chain.at(-1)!]!;
-    const side = (b: Box, s: number): [number, number] => (flowsDown ? [b.x, b.y + (s * b.h) / 2] : [b.x + (s * b.w) / 2, b.y]);
+    const side = (b: Box, s: 1 | -1): [number, number] => {
+      const shift = shiftOf(`${boxes.indexOf(b)}${s === 1 ? '+' : '-'}`, i) * across(b) * 0.7;
+      // The border of a decision recedes towards its corners
+      const edgeAt = (along(b) / 2) * (d.nodes[b.node]!.shape === 'decision' ? 1 - Math.abs(shift) / (across(b) / 2) : 1);
+      return flowsDown ? [b.x + shift, b.y + s * edgeAt] : [b.x + s * edgeAt, b.y + shift];
+    };
     const points: Array<[number, number]> = [side(a, 1), ...chain.slice(1, -1).map((c): [number, number] => [boxes[c]!.x, boxes[c]!.y]), side(z, -1)];
-    return { edge, points: reversed.has(i) ? points.reverse() : points };
+    const k = Math.floor((points.length - 1) / 2);
+    const label = pointAt(points[k]!, points[k + 1]!, (place + 1) / (group.length + 1), flowsDown);
+    return { edge, points: reversed.has(i) ? points.reverse() : points, label };
   });
   return { boxes, paths, width: Math.ceil(flowsDown ? size[0] : size[1]), height: Math.ceil(flowsDown ? size[1] : size[0]) };
 }
@@ -220,10 +258,7 @@ export function toSvg(d: Diagram, direction: Direction, title: string): { svg: s
     }).join('');
   };
   const edges = l.paths.map(({ edge, points }) => `<path d="${curve(points, edge.from === edge.to)}" fill="none" stroke="dimgray" stroke-width="1.5"${edge.dashed ? ' stroke-dasharray="6 4"' : ''} marker-end="url(#arrow)"/>`).join('\n');
-  const labels = l.paths.filter((p) => p.edge.label).map(({ edge, points }) => {
-    const k = Math.floor((points.length - 1) / 2);
-    const [a, b] = [points[k]!, points[k + 1]!];
-    const [x, y] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  const labels = l.paths.filter((p) => p.edge.label).map(({ edge, label: [x, y] }) => {
     const lines = wrapText(edge.label, 28);
     const w = Math.max(...lines.map((t) => t.length)) * 6.6 + 8;
     return `<rect x="${f1(x - w / 2)}" y="${f1(y - (lines.length * LINE) / 2)}" width="${f1(w)}" height="${lines.length * LINE}" fill="white"/>${text(lines, x, y, ' font-size="12"')}`;

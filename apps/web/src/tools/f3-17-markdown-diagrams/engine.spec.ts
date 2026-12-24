@@ -58,6 +58,14 @@ describe('F3-17 diagrams', () => {
       expect(l.paths.flatMap((p) => p.points.flat()).every((n) => Number.isFinite(n) && n >= 0)).toBe(true);
     }
   });
+  it.each(['TB', 'LR'] as const)('separates connections between the same two elements (%s)', (dir) => {
+    const l = layoutDiagram(parse('a {Texto} -> b: no\nb -> a: reintentar\na -> b: otra'), dir);
+    for (const [i, p] of l.paths.entries()) for (const q of l.paths.slice(i + 1)) {
+      const [ps, qs] = [p, q].map((x) => [...x.points].sort((m, n) => m[0] + m[1] - n[0] - n[1])) as [typeof p.points, typeof q.points];
+      expect(Math.hypot(ps[0]![0] - qs[0]![0], ps[0]![1] - qs[0]![1])).toBeGreaterThan(6);
+      expect(p.label).not.toEqual(q.label);
+    }
+  });
   it('escapes text in SVG and Mermaid', () => {
     const d = parse('a [<script>x()</script>"&] -> b: "] click a "https://x.test"');
     const { svg } = toSvg(d, 'TB', '</title><script>');
