@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, reactive, ref, shallowRef, watch } from 'vue';
+import { RouterLink } from 'vue-router';
 import { fail, type ToolManifest, type ToolResult } from '@/core/contracts';
 import { formatBytes, LIMITS } from '@/core/limits';
 import { downloadBlob } from '@/core/security';
@@ -16,6 +17,8 @@ import {
   type ToolOutput,
 } from '@/core/schema/schemaTool';
 import { useI18n } from '@/i18n/useI18n';
+import { useAppStore } from '@/stores/appStore';
+import { findToolBySlug } from '@/tools/registry';
 import ToolWorkspace from '@/components/tool/ToolWorkspace.vue';
 import ValueTree from '@/components/tool/ValueTree.vue';
 import { ArrowDown, ArrowUp, Download, Play, Upload, X } from '@lucide/vue';
@@ -52,6 +55,13 @@ const inputLength = computed(() =>
 const output = computed(() => (result.value?.ok ? result.value.data : null));
 const errorMessage = computed(
   () => fileError.value ?? (result.value && !result.value.ok ? result.value.message : null)
+);
+const store = useAppStore();
+const links = computed(() =>
+  (output.value?.links ?? []).flatMap((slug) => {
+    const m = findToolBySlug(slug)?.manifest;
+    return m && store.isToolEnabled(m.id, m.phase) ? [{ slug, title: t(m.titleKey) }] : [];
+  })
 );
 const warnings = computed(() => (result.value?.ok ? result.value.warnings : []));
 
@@ -387,6 +397,15 @@ function setText(key: string, event: Event): void {
           <dd class="text-sm font-semibold font-mono text-text break-all">{{ value }}</dd>
         </div>
       </dl>
+
+      <nav v-if="links.length > 0" class="space-y-2" :aria-label="tr('Herramientas sugeridas', 'Suggested tools')">
+        <h3 class="text-sm font-semibold text-text">{{ tr('Herramientas sugeridas', 'Suggested tools') }}</h3>
+        <div class="flex flex-wrap gap-2">
+          <RouterLink v-for="l in links" :key="l.slug" :to="`/herramientas/${l.slug}`" class="btn-secondary text-xs">
+            {{ l.title }}
+          </RouterLink>
+        </div>
+      </nav>
 
       <ValueTree v-if="output.tree" :node="output.tree" />
 

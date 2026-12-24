@@ -62,6 +62,8 @@ export interface ToolOutput {
   tree?: TreeNode;
   /** Rendered only inside a script-less sandboxed iframe */
   html?: string;
+  /** Slugs of related tools; disabled ones are not shown */
+  links?: string[];
 }
 
 export interface RunContext {
