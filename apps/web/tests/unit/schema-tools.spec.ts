@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { createContext, defaultValues, ToolValues } from '@/core/schema/schemaTool';
 import { phase2Tools } from '@/tools/phase2';
+import { phase3Tools } from '@/tools/phase3';
 
-const tools = [...phase2Tools];
+const tools = [...phase2Tools, ...phase3Tools];
 
 describe('Schema tool catalog', () => {
   it('has unique ids and slugs that favorites can store', () => {
