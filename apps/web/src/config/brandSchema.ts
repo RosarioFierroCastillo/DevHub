@@ -420,6 +420,7 @@ export function applyBrandTokensToDocument(
   if (faviconEl) {
     faviconEl.href = config.brand.faviconUrl;
   }
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', palette.surface);
   const metaDesc = document.querySelector('meta[name="description"]');
   if (metaDesc) {
     metaDesc.setAttribute('content', config.brand.tagline);

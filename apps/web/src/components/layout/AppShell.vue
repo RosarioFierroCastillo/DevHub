@@ -6,6 +6,7 @@ import type { ThemeMode } from '@/config/brandSchema';
 import { CATEGORY_ORDER } from '@/i18n/messages';
 import { useI18n } from '@/i18n/useI18n';
 import { useAppStore } from '@/stores/appStore';
+import { applyUpdate, offlineState } from '@/pwa/client';
 import CommandPaletteModal from '@/components/layout/CommandPaletteModal.vue';
 import {
   Menu,
@@ -183,6 +184,18 @@ function navigateCategory(cat: ToolCategory | 'all'): void {
         </div>
       </div>
     </header>
+
+    <div
+      v-if="offlineState.updateReady"
+      role="status"
+      data-testid="update-banner"
+      class="border-b border-border bg-surface"
+    >
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 text-sm">
+        <span>{{ t('pwa.updateReady') }}</span>
+        <button type="button" class="btn-primary text-xs" @click="applyUpdate">{{ t('pwa.update') }}</button>
+      </div>
+    </div>
 
     <!-- Body with collapsible category sidebar -->
     <div class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex gap-6">

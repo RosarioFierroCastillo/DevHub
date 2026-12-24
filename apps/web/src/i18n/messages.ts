@@ -17,6 +17,8 @@ export const CORE_MESSAGES: Record<SupportedLocale, Record<string, string>> = {
     'nav.privacy': 'Privacidad',
     'nav.terms': 'Términos',
     'nav.contact': 'Contacto',
+    'pwa.updateReady': 'Hay una versión nueva. Al actualizar se recarga la página: copia antes lo que necesites.',
+    'pwa.update': 'Actualizar',
 
     'cat.sql-data': 'SQL y Bases de Datos',
     'cat.lists-tables': 'Listas, Tablas y CSV',
@@ -26,7 +28,7 @@ export const CORE_MESSAGES: Record<SupportedLocale, Record<string, string>> = {
     'cat.ops-diagnostics': 'Comandos y Diagnóstico',
 
     'home.heroTitle': 'Utilerías técnicas rápidas, privadas y deterministas',
-    'home.heroBadge': '100% Procesamiento local en Fase 1 · Sin registro · Cero IA operativa',
+    'home.heroBadge': 'Procesamiento local · Sin registro · Cero IA operativa',
     'home.searchEmpty': 'No se encontraron herramientas que coincidan con tu búsqueda.',
     'home.clearFilters': 'Limpiar filtros',
     'home.favoritesEmpty': 'Marca herramientas con la estrella para fijarlas aquí.',
@@ -67,7 +69,7 @@ export const CORE_MESSAGES: Record<SupportedLocale, Record<string, string>> = {
     'cmdPalette.noResults': 'Sin coincidencias para la consulta actual.',
 
     'legal.privacyTitle': 'Aviso de Privacidad Técnica (Configuración Provisional)',
-    'legal.privacyBody': 'Las utilerías marcadas como "Procesamiento local" ejecutan sus algoritmos íntegramente en tu navegador. No enviamos, registramos ni almacenamos tus textos, archivos, consultas SQL, logs o contraseñas. En tu navegador solo se guardan preferencias visuales e identificadores de herramientas favoritas o recientes. El servidor web puede registrar metadatos estándar de conexión HTTP (IP y ruta solicitada) por seguridad operativa.',
+    'legal.privacyBody': 'Las utilerías marcadas como "Procesamiento local" ejecutan sus algoritmos íntegramente en tu navegador. No enviamos, registramos ni almacenamos tus textos, archivos, consultas SQL, logs o contraseñas. En tu navegador solo se guardan preferencias visuales e identificadores de herramientas favoritas o recientes, además de una copia de los archivos de la aplicación para usarla sin conexión. El servidor web puede registrar metadatos estándar de conexión HTTP (IP y ruta solicitada) por seguridad operativa.',
     'legal.termsTitle': 'Condiciones de Uso Técnico (Configuración Provisional)',
     'legal.termsBody': 'Los scripts SQL, comandos de consola, expresiones y transformaciones generadas son artefactos de texto para revisión profesional previa. La plataforma nunca ejecuta código sobre sistemas externos. Valida siempre respaldos y transacciones antes de aplicar cambios en entornos productivos.',
     'notFound.title': 'Página o herramienta no encontrada',
@@ -89,6 +91,8 @@ export const CORE_MESSAGES: Record<SupportedLocale, Record<string, string>> = {
     'nav.privacy': 'Privacy',
     'nav.terms': 'Terms',
     'nav.contact': 'Contact',
+    'pwa.updateReady': 'A new version is available. Updating reloads the page: copy anything you need first.',
+    'pwa.update': 'Update',
 
     'cat.sql-data': 'SQL & Databases',
     'cat.lists-tables': 'Lists, Tables & CSV',
@@ -98,7 +102,7 @@ export const CORE_MESSAGES: Record<SupportedLocale, Record<string, string>> = {
     'cat.ops-diagnostics': 'Commands & Diagnostics',
 
     'home.heroTitle': 'Fast, private, deterministic IT utilities',
-    'home.heroBadge': '100% Local browser processing in Phase 1 · No sign-up · Zero operational AI',
+    'home.heroBadge': 'Local browser processing · No sign-up · Zero operational AI',
     'home.searchEmpty': 'No utilities matched your search query.',
     'home.clearFilters': 'Clear filters',
     'home.favoritesEmpty': 'Star any utility card to pin it here.',
@@ -139,7 +143,7 @@ export const CORE_MESSAGES: Record<SupportedLocale, Record<string, string>> = {
     'cmdPalette.noResults': 'No utilities match your current query.',
 
     'legal.privacyTitle': 'Technical Privacy Notice (Provisional Configuration)',
-    'legal.privacyBody': 'Utilities badged as "Local processing" run entirely inside your browser. We never transmit, log, or store your text, files, SQL queries, logs, or passwords. Only theme/locale preferences and favorite/recent utility IDs are kept in local browser storage. Standard HTTP access metadata (IP and requested route) may be observed by the web server for operational security.',
+    'legal.privacyBody': 'Utilities badged as "Local processing" run entirely inside your browser. We never transmit, log, or store your text, files, SQL queries, logs, or passwords. Only theme/locale preferences and favorite/recent utility IDs are kept in local browser storage, plus a copy of the application files for offline use. Standard HTTP access metadata (IP and requested route) may be observed by the web server for operational security.',
     'legal.termsTitle': 'Technical Terms of Use (Provisional Configuration)',
     'legal.termsBody': 'Generated SQL scripts, shell commands, expressions, and transformations are plain-text artifacts intended for professional review. The platform never executes generated code against external infrastructure. Always verify backups and transactions before applying modifications in production.',
     'notFound.title': 'Page or utility not found',

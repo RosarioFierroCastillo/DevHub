@@ -1,9 +1,10 @@
 import { fileURLToPath, URL } from 'node:url';
 import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
+import { offlinePlugin } from './src/pwa/offlinePlugin';
 
 export default defineConfig({
-  plugins: [vue()],
+  plugins: [vue(), offlinePlugin()],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
@@ -18,11 +19,12 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id) {
+          // Only what every page needs. Other libraries stay with the tool that loads them.
+          if (/node_modules\/(vue|@vue|vue-router|pinia|@lucide)\/|vite\/preload-helper/.test(id)) {
+            return 'vendor';
+          }
           if (id.includes('monaco-editor')) {
             return 'monaco-vendor';
-          }
-          if (id.includes('node_modules')) {
-            return 'vendor';
           }
           return undefined;
         },

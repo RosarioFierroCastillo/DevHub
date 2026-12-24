@@ -1,5 +1,6 @@
 import { registerTool } from '@/tools/registry';
 import { phase2Tools } from '@/tools/phase2';
+import { f227Tool } from '@/tools/f2-27-offline-app';
 import { f101Tool } from '@/tools/f1-01-sql-in-generator';
 import { f102Tool } from '@/tools/f1-02-list-comparator';
 import { f103Tool } from '@/tools/f1-03-duplicate-remover';
@@ -48,7 +49,7 @@ export function registerAllTools(): void {
     f120Tool,
   ];
 
-  for (const tool of [...phase1Tools, ...phase2Tools]) {
+  for (const tool of [...phase1Tools, ...phase2Tools, f227Tool]) {
     registerTool(tool);
   }
 }
