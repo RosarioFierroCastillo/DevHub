@@ -8,7 +8,7 @@ import {
   HardDrive, Hash, Image, Info, Key, KeyRound, ListChecks, ListFilter, ListMusic, ListOrdered, ListTree,
   Lock, Merge, Minimize2, MonitorDown, Network, NotebookPen, Plug, Quote, Regex, Replace, Scale, ScanSearch,
   Scissors, ScrollText, Sheet, ShieldCheck, Split, SquareTerminal, Stethoscope, TableProperties, Terminal,
-  Presentation, Timer, Users, Workflow, Wrench,
+  Calculator, Percent, Presentation, QrCode, ReceiptText, ScanLine, SpellCheck, Stamp, Timer, Users, Workflow, Wrench,
 } from '@lucide/vue';
 
 /** Icons named by tool manifests. Listed one by one so the build drops the rest of the library. */
@@ -20,7 +20,7 @@ const TOOL_ICONS: Record<string, Component> = {
   HardDrive, Hash, Image, Info, Key, KeyRound, ListChecks, ListFilter, ListMusic, ListOrdered, ListTree,
   Lock, Merge, Minimize2, MonitorDown, Network, NotebookPen, Plug, Quote, Regex, Replace, Scale, ScanSearch,
   Scissors, ScrollText, Sheet, ShieldCheck, Split, SquareTerminal, Stethoscope, TableProperties, Terminal,
-  Presentation, Timer, Users, Workflow, Wrench,
+  Calculator, Percent, Presentation, QrCode, ReceiptText, ScanLine, SpellCheck, Stamp, Timer, Users, Workflow, Wrench,
 };
 
 export const CATEGORY_ICONS: Record<ToolCategory, Component> = {

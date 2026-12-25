@@ -58,7 +58,7 @@ watch(
     if (!f) return;
     const own = request;
     try {
-      const doc = await openPdfView(f.bytes);
+      const doc = await openPdfView(f.bytes, false, f.password);
       if (own !== request) return void doc.loadingTask.destroy();
       const size = async (i: number) => {
         const { width, height } = (await doc.getPage(i)).getViewport({ scale: 1 });

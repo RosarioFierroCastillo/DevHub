@@ -35,6 +35,8 @@ export interface FieldDef {
   rows?: number;
   accept?: string;
   multiple?: boolean;
+  /** Takes files pasted anywhere on the page, such as a screenshot */
+  paste?: boolean;
   /** Allows loading a UTF-8 text file into a textarea */
   upload?: string;
   showIf?: (values: ToolValues) => boolean;
@@ -50,6 +52,8 @@ export interface OutputFile {
   name: string;
   bytes: Uint8Array;
   mime: string;
+  /** Opens a protected PDF in the viewer */
+  password?: string;
 }
 
 export type TreeNode = { label: string; value?: string; type: string; children?: TreeNode[] };

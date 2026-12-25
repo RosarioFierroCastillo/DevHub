@@ -81,8 +81,8 @@ const outputText = computed(() => {
   const o = output.value;
   if (!o) return '';
   if (o.text !== undefined) return o.text;
-  // A second download button, only for the figures, would be taken for the one of the PDF
-  if (pdfs.value.length > 0) return '';
+  // A second download button, only for the figures, would be taken for the one of the file
+  if ((o.files ?? []).length > 0) return '';
   const stats = (o.stats ?? []).map(([k, v]) => `${k}: ${v}`).join('\n');
   return [stats, tableText.value].filter((s) => s.length > 0).join('\n\n');
 });
@@ -159,10 +159,13 @@ onBeforeUnmount(() => {
   revokePreviews();
 });
 
-async function onFiles(field: FieldDef, event: Event): Promise<void> {
+function onFiles(field: FieldDef, event: Event): Promise<void> {
   const input = event.target as HTMLInputElement;
   const picked = Array.from(input.files ?? []);
   input.value = '';
+  return addFiles(field, picked);
+}
+async function addFiles(field: FieldDef, picked: File[]): Promise<void> {
   if (picked.length === 0) return;
   const current = field.multiple ? (values[field.key] as InputFile[]) : [];
   const total = current.reduce((n, f) => n + f.bytes.length, 0) + picked.reduce((n, f) => n + f.size, 0);
@@ -183,6 +186,19 @@ async function onFiles(field: FieldDef, event: Event): Promise<void> {
   );
   values[field.key] = [...current, ...loaded];
 }
+
+const pasteField = props.definition.fields.find((f) => f.paste);
+async function onPaste(event: ClipboardEvent): Promise<void> {
+  const files = Array.from(event.clipboardData?.files ?? []);
+  if (!pasteField || files.length === 0) return;
+  event.preventDefault();
+  await addFiles(pasteField, files);
+  if (!manual) return;
+  await nextTick();
+  await execute();
+}
+if (pasteField) window.addEventListener('paste', onPaste);
+onBeforeUnmount(() => window.removeEventListener('paste', onPaste));
 
 async function onTextUpload(field: FieldDef, event: Event): Promise<void> {
   const input = event.target as HTMLInputElement;
@@ -329,7 +345,7 @@ function setText(key: string, event: Event): void {
               :data-testid="`${idPrefix}-${f.key}`"
               @change="onFiles(f, $event)"
             />
-            <ol class="space-y-1">
+            <ol class="space-y-1 max-h-72 overflow-y-auto">
               <li
                 v-for="(file, i) in (values[f.key] as InputFile[])"
                 :key="`${i}-${file.name}`"
@@ -392,7 +408,7 @@ function setText(key: string, event: Event): void {
     </div>
 
     <section
-      v-if="output"
+      v-if="output && Object.keys(output).length > 0"
       class="panel-card p-5 space-y-4"
       :data-testid="`${idPrefix}-output`"
       aria-live="polite"

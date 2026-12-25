@@ -28,6 +28,10 @@ import { f226Tool } from '@/tools/f2-26-advanced-concurrency';
 import { f231aTool, f231bTool, f231cTool, f231dTool, f231eTool } from '@/tools/f2-31-pdf-to-office';
 import { f232aTool, f232bTool, f232cTool, f232dTool } from '@/tools/f2-32-office-to-pdf';
 import { f233aTool, f233bTool } from '@/tools/f2-33-pdf-base64';
+import { f236aTool, f236bTool } from '@/tools/f2-36-qr';
+import { f237aTool, f237bTool, f237cTool } from '@/tools/f2-37-pdf-marks';
+import { f238Tool } from '@/tools/f2-38-cfdi';
+import { f239aTool, f239bTool, f239cTool } from '@/tools/f2-39-daily-math';
 
 export const phase2Tools: SchemaTool[] = [
   f201Tool, f202Tool, f203aTool, f203bTool, f204Tool,
@@ -39,5 +43,5 @@ export const phase2Tools: SchemaTool[] = [
   f218aTool, f218bTool, f218cTool, f219Tool, f220aTool, f220bTool, f220cTool, f221Tool,
   f222aTool, f222bTool, f223Tool, f224Tool, f225aTool, f225bTool, f225cTool, f225dTool, f226Tool,
   f231aTool, f231bTool, f231cTool, f231dTool, f231eTool, f232aTool, f232bTool, f232cTool, f232dTool,
-  f233aTool, f233bTool,
+  f233aTool, f233bTool, f236aTool, f236bTool, f237aTool, f237bTool, f237cTool, f238Tool, f239aTool, f239bTool, f239cTool,
 ];

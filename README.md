@@ -123,8 +123,17 @@ Aplicación web modular, determinista y autocontenida para resolver en segundos 
 | `F2-33B` | Base64 a PDF | `/herramientas/base64-a-pdf` | PDF |
 | `F2-34` | Organizar páginas de PDF | `/herramientas/organizar-pdf` | PDF |
 | `F2-35` | Firmar PDF | `/herramientas/firmar-pdf` | PDF |
+| `F2-36A` | Crear código QR | `/herramientas/crear-qr` | Imágenes |
+| `F2-36B` | Leer código QR | `/herramientas/leer-qr` | Imágenes |
+| `F2-37A` | Marca de agua en PDF | `/herramientas/marca-de-agua-pdf` | PDF |
+| `F2-37B` | Numerar páginas de PDF | `/herramientas/numerar-pdf` | PDF |
+| `F2-37C` | Contraseña en PDF | `/herramientas/contrasena-pdf` | PDF |
+| `F2-38` | Facturas XML a Excel | `/herramientas/facturas-xml-a-excel` | Listas, Tablas y CSV |
+| `F2-39A` | Calculadora de IVA | `/herramientas/calculadora-iva` | Tiempo y Calculadoras |
+| `F2-39B` | Porcentajes y descuentos | `/herramientas/porcentajes-descuentos` | Tiempo y Calculadoras |
+| `F2-39C` | Cantidad en letra | `/herramientas/cantidad-en-letra` | Tiempo y Calculadoras |
 
-> `F2-28` a `F2-35` no están en la especificación original. Se agregaron a petición de `Gus05Aguilar` ([ADR 0009](docs/decisions/0009-toolix-media-and-pdf-editor.md), [ADR 0010](docs/decisions/0010-document-conversions.md), [ADR 0011](docs/decisions/0011-pdf-viewer-and-phones.md) y [ADR 0012](docs/decisions/0012-organize-and-sign-pdf.md)).
+> `F2-28` a `F2-39` no están en la especificación original. Se agregaron a petición de `Gus05Aguilar` ([ADR 0009](docs/decisions/0009-toolix-media-and-pdf-editor.md), [ADR 0010](docs/decisions/0010-document-conversions.md), [ADR 0011](docs/decisions/0011-pdf-viewer-and-phones.md), [ADR 0012](docs/decisions/0012-organize-and-sign-pdf.md) y [ADR 0013](docs/decisions/0013-daily-tools.md)).
 
 ## Catálogo de Fase 3 (16 utilerías locales)
 

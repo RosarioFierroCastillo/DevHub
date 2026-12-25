@@ -156,6 +156,15 @@ La especificación (8.1) también exige aislamiento de red, y eso solo se puede 
 | `F2-33B` | Base64 a PDF | `/herramientas/base64-a-pdf` | `f2-33-pdf-base64/`, `components/pdf/` | Completado (agregada) |
 | `F2-34` | Organizar páginas de PDF | `/herramientas/organizar-pdf` | `f2-34-pdf-pages/` | Completado (agregada) |
 | `F2-35` | Firmar PDF | `/herramientas/firmar-pdf` | `f2-35-pdf-sign/`, `f2-28-pdf-editor/` | Completado (agregada) |
+| `F2-36A` | Crear código QR | `/herramientas/crear-qr` | `f2-36-qr/` | Completado (agregada) |
+| `F2-36B` | Leer código QR | `/herramientas/leer-qr` | `f2-36-qr/` | Completado (agregada) |
+| `F2-37A` | Marca de agua en PDF | `/herramientas/marca-de-agua-pdf` | `f2-37-pdf-marks/` | Completado (agregada) |
+| `F2-37B` | Numerar páginas de PDF | `/herramientas/numerar-pdf` | `f2-37-pdf-marks/` | Completado (agregada) |
+| `F2-37C` | Contraseña en PDF | `/herramientas/contrasena-pdf` | `f2-37-pdf-marks/` | Completado (agregada) |
+| `F2-38` | Facturas XML a Excel | `/herramientas/facturas-xml-a-excel` | `f2-38-cfdi/` | Completado (agregada) |
+| `F2-39A` | Calculadora de IVA | `/herramientas/calculadora-iva` | `f2-39-daily-math/` | Completado (agregada) |
+| `F2-39B` | Porcentajes y descuentos | `/herramientas/porcentajes-descuentos` | `f2-39-daily-math/` | Completado (agregada) |
+| `F2-39C` | Cantidad en letra | `/herramientas/cantidad-en-letra` | `f2-39-daily-math/` | Completado (agregada) |
 
 ### 3.6 Matriz de Fase 3
 
@@ -242,6 +251,20 @@ Pedido por `Gus05Aguilar`. Decisiones y límites en el [ADR 0012](decisions/0012
 **Corregido:** Unir y Dividir PDF podían dejar escondidas en el archivo nuevo las páginas que se quitaban, si el PDF tenía enlaces internos o formularios.
 
 **No probado:** celulares reales, Safari, Chrome y Firefox. El toque y el celular se simularon en Edge.
+
+### 3.11 QR, PDF, facturas y cálculos diarios (rama `toolix`, 2026-12-25)
+
+Pedido por `Gus05Aguilar`. Decisiones y límites en el [ADR 0013](decisions/0013-daily-tools.md).
+
+| Revisión (Windows 11, Node 26, Microsoft Edge) | Resultado |
+|---|---|
+| `npm run lint`, `npm run typecheck`, `npm run build` | Sin errores |
+| `npm run test:run` | `78` archivos, `643` pruebas aprobadas |
+| `npm run test:e2e` (con `PW_CHANNEL=msedge`) | `73/73` aprobadas |
+| Portada, las 9 herramientas nuevas y 2 que usan la misma pantalla, a 320 y 768 px | Ninguna se sale de la pantalla |
+| `npm audit --omit=dev` | `0` avisos |
+
+**No probado:** facturas reales del SAT (solo ficticias), PDF protegidos con Adobe Acrobat, abrir el Excel en Microsoft Excel, celulares reales, Safari, Chrome y Firefox.
 
 ---
 

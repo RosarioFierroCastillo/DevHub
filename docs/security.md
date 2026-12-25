@@ -30,6 +30,8 @@
 | PDF y Base64 (`F2-33`) | `25 MiB` por archivo o código | Validado en la vista y en el motor; se comprueba que el contenido sea un PDF |
 | Organizar páginas (`F2-34`) | `100 MiB` entre todos los archivos; `1,000` páginas | Validado en la vista |
 | Firmar PDF (`F2-35`) | PDF de `100 MiB`; foto de `25 MiB` | Validado en la vista; la firma no se guarda en el navegador |
+| Contraseña en PDF (`F2-37C`) | `25 MiB`; contraseña de hasta `127` bytes | AES-256; la contraseña no se guarda y el resultado se comprueba antes de entregarlo |
+| Facturas XML (`F2-38`) | `25 MiB` por archivo, `100 MiB` en total; `5,000` facturas; `5 MiB` por XML; `300 MiB` descomprimidos | Validado en la vista y en el motor; sin DTD ni entidades externas |
 | Generación CSPRNG en lote (`F1-13`, `F1-14`) | `5,000` GUIDs / `500` contraseñas | Validado en motor local |
 
 ---
