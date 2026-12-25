@@ -15,7 +15,7 @@ export interface ThemePalette {
 
 export type ThemeMode = 'light' | 'dark' | 'system';
 
-export const AD_PLACES = ['home', 'sidebar', 'guide'] as const;
+export const AD_PLACES = ['home', 'sides', 'sidebar', 'guide'] as const;
 export type AdPlace = (typeof AD_PLACES)[number];
 
 export interface BrandConfig {
@@ -130,7 +130,7 @@ export const FALLBACK_BRAND_CONFIG: BrandConfig = {
     telemetry: false,
     overrides: {},
   },
-  ads: { mode: 'off', client: null, slots: { home: null, sidebar: null, guide: null } },
+  ads: { mode: 'off', client: null, slots: { home: null, sides: null, sidebar: null, guide: null } },
 };
 
 /** Need the isolated network service; hidden unless features.networkTools is true */
@@ -296,7 +296,7 @@ function validateAds(raw: unknown, warnings: string[]): BrandConfig['ads'] {
   const obj = typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : {};
   const rawSlots = typeof obj.slots === 'object' && obj.slots !== null ? (obj.slots as Record<string, unknown>) : {};
   const client = typeof obj.client === 'string' && /^ca-pub-\d{16}$/.test(obj.client) ? obj.client : null;
-  const slots: Record<AdPlace, string | null> = { home: null, sidebar: null, guide: null };
+  const slots: Record<AdPlace, string | null> = { home: null, sides: null, sidebar: null, guide: null };
   for (const place of AD_PLACES) {
     const value = rawSlots[place];
     if (typeof value === 'string' && /^\d{6,12}$/.test(value)) slots[place] = value;

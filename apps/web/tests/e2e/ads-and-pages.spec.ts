@@ -30,6 +30,27 @@ test('shows test ads apart from the buttons, without leaving the site', async ({
   expect(problems).toEqual([]);
 });
 
+test('home ads at the sides fit beside the cards, and only one follows the page', async ({ page }) => {
+  const sides = page.getByTestId('ad-sides');
+  for (const [width, ads] of [[1279, 0], [1280, 1], [1459, 1], [1460, 2], [1920, 2]] as const) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    await expect(sides).toHaveCount(ads);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+    const main = (await page.locator('.home__main').boundingBox())!;
+    for (const ad of await sides.all()) {
+      const box = (await ad.boundingBox())!;
+      expect(Math.max(box.x - (main.x + main.width), main.x - (box.x + box.width))).toBeGreaterThanOrEqual(32);
+    }
+    if (ads) expect(await page.locator('.tool-grid').first().evaluate((e) => getComputedStyle(e).gridTemplateColumns.split(' ').length)).toBe(4);
+  }
+  await page.mouse.wheel(0, 2000);
+  await expect(sides.first()).toBeInViewport({ ratio: 1 });
+  await expect(sides.last()).not.toBeInViewport();
+  await page.getByTestId('catalog-search-input').fill('pdf');
+  await expect(sides).toHaveCount(2);
+});
+
 test('tools with private data have a guide but no ads', async ({ page }) => {
   for (const slug of ['contrasena-pdf', 'firmar-pdf', 'facturas-xml-a-excel']) {
     await page.goto(`/herramientas/${slug}`);

@@ -8,6 +8,7 @@ import { useI18n } from '@/i18n/useI18n';
 import { useAppStore } from '@/stores/appStore';
 import { applyUpdate, offlineState } from '@/pwa/client';
 import AdSlot from '@/components/ads/AdSlot.vue';
+import { useMedia } from '@/core/ui/useMedia';
 import FileIcon from '@/components/catalog/FileIcon.vue';
 import { CATEGORY_ICONS } from '@/components/catalog/icons';
 import { FILE_ART } from '@/components/catalog/fileIcons';
@@ -40,6 +41,8 @@ const isHome = computed(() => route.path === '/');
 /** Tools that show a PDF use the whole width of large screens, so that it is seen larger */
 const toolId = computed(() => (typeof route.params.slug === 'string' ? findToolBySlug(route.params.slug)?.manifest.id : undefined));
 const width = computed(() => {
+  // Room for an ad at each side of the usual width
+  if (isHome.value) return 'max-w-[104rem]';
   const id = toolId.value;
   return id && FILE_ART[id]?.files.some((f) => f === 'pdf' || f === 'code') ? 'max-w-[110rem]' : 'max-w-7xl';
 });
@@ -52,17 +55,13 @@ function handleGlobalKeyDown(e: KeyboardEvent): void {
   }
 }
 
-const wideQuery = typeof window.matchMedia === 'function' ? window.matchMedia('(min-width: 1024px)') : null;
-const wide = ref(wideQuery?.matches ?? false);
-const onWide = (e: MediaQueryListEvent) => (wide.value = e.matches);
+const wide = useMedia('(min-width: 1024px)');
 
 onMounted(() => {
-  wideQuery?.addEventListener('change', onWide);
   window.addEventListener('keydown', handleGlobalKeyDown);
 });
 
 onBeforeUnmount(() => {
-  wideQuery?.removeEventListener('change', onWide);
   window.removeEventListener('keydown', handleGlobalKeyDown);
 });
 

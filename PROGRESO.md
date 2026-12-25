@@ -34,4 +34,4 @@
 - **Visor de PDF, Base64 y celular:** `F2-33` (PDF a Base64 y Base64 a PDF), visor grande en todas las herramientas que entregan un PDF y ajustes para celular. `569/569` pruebas unitarias y `61/61` de navegador en Edge. Falta probar en celulares reales (ADR 0011).
 - **Organizar y firmar PDF:** `F2-34` y `F2-35`. Se corrigió que Unir y Dividir podían dejar escondidas las páginas quitadas. `583/583` pruebas unitarias y `69/69` de navegador en Edge. Falta probar en celulares reales (ADR 0012).
 - **QR, PDF, facturas y cálculos diarios:** `F2-36` a `F2-39` (9 pantallas). `643/643` pruebas unitarias y `73/73` de navegador en Edge. Falta probar con facturas reales y PDF de Adobe Acrobat (ADR 0013).
-- **Anuncios y contenido:** anuncios de prueba, guía por herramienta y páginas informativas. `650/650` y `78/78`. Faltan correo de contacto, dominio y cuenta de AdSense (ADR 0014).
+- **Anuncios y contenido:** anuncios de prueba, guía por herramienta y páginas informativas. `650/650` y `79/79`. Faltan correo de contacto, dominio y cuenta de AdSense (ADR 0014).

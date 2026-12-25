@@ -8,7 +8,7 @@ Se pidió preparar la página para mostrar anuncios y cumplir lo que Google revi
 
 ## Decisión
 1. **Tres modos** en `ads.mode` de `brand.json`: `off`, `preview` (negocios inventados, sin conexión externa) y `live` (AdSense). Si `live` no tiene cuenta y espacios válidos, los anuncios se apagan.
-2. **Tres lugares.** `home`: entre categorías, dos veces, y nunca durante una búsqueda. `sidebar`: bajo el menú, solo en pantallas de 1024 px o más. `guide`: entre la explicación y las preguntas de cada herramienta. El tamaño está reservado desde el inicio para que nada se mueva.
+2. **Cuatro lugares.** `home`: entre categorías, dos veces, y nunca durante una búsqueda. `sides`: a los lados de la portada, el derecho desde 1280 px y el izquierdo desde 1460 px, para conservar cuatro tarjetas por fila. Solo el derecho acompaña al bajar, y únicamente si cabe completo: Google [admite un solo anuncio fijo a la vez](https://support.google.com/adsense/answer/10734935) y no dos en espejo. `sidebar`: bajo el menú, solo en pantallas de 1024 px o más. `guide`: entre la explicación y las preguntas de cada herramienta. El tamaño está reservado desde el inicio para que nada se mueva.
 3. **Sin anuncios** donde se manejan datos delicados (`AD_FREE_TOOLS` en `src/core/ads/ads.ts`): contraseñas, claves, tokens, firma, facturas, certificados, cifrado y anonimizador. Si el código de Google ya estaba cargado, al entrar a una de ellas la página se recarga por completo para quitarlo.
 4. **Anuncios no personalizados** (`requestNonPersonalizedAds = 1`).
 5. **Contenido propio.** Una guía por herramienta en `src/content/guides/`, en español e inglés, y las páginas Nosotros, Preguntas frecuentes, Contacto, Privacidad y Términos en `src/content/pages.ts`.

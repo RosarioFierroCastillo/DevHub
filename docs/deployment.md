@@ -61,7 +61,7 @@ La versión actual muestra anuncios inventados (`ads.mode: "preview"`). Antes de
 
 1. En `brand.json`, escribe `brand.siteUrl` (`https://tudominio.com`) y `brand.contactUrl` (`mailto:correo@tudominio.com`).
 2. Publica con `ads.mode: "off"` y solicita la revisión en AdSense. Al recibir el identificador, ponlo en `ads.client` (`ca-pub-` y 16 números) y vuelve a compilar: así se crea `/ads.txt`.
-3. En AdSense crea tres bloques de anuncios de display y copia sus números en `ads.slots` (`home`, `sidebar` y `guide`). No actives los anuncios automáticos: Google los pondría junto a los botones.
+3. En AdSense crea cuatro bloques de anuncios de display y copia sus números en `ads.slots` (`home`, `sides`, `sidebar` y `guide`). No actives los anuncios automáticos: Google los pondría junto a los botones.
 4. En AdSense, abre *Privacidad y mensajes* y activa el mensaje de consentimiento para Europa, Reino Unido y Suiza.
 5. Ajusta la política CSP. La actual bloquea todo lo externo, incluidos los anuncios. Google [solo admite una política con `nonce`](https://support.google.com/adsense/answer/16283098), un código distinto en cada visita que también debe aparecer en cada `<script>` del HTML. **Este paso no está hecho ni ensayado:** depende del servidor definitivo y debe probarse ahí, junto con el uso sin conexión.
 6. Cambia `ads.mode` a `"live"` y comprueba una herramienta con anuncios y otra sin ellos, como Firmar PDF.

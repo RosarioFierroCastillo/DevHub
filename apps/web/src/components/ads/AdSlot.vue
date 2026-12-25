@@ -67,6 +67,11 @@ onMounted(async () => {
   width: 160px;
   height: 600px;
 }
+/* Beside the home page, level with its first line */
+.ad--sides .ad__box {
+  width: 160px;
+  height: 600px;
+}
 @media (min-width: 800px) {
   .ad--home .ad__box {
     width: 728px;

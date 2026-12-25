@@ -64,6 +64,6 @@
   "ads": {
     "mode": "preview",
     "client": null,
-    "slots": { "home": null, "sidebar": null, "guide": null }
+    "slots": { "home": null, "sides": null, "sidebar": null, "guide": null }
   }
 }

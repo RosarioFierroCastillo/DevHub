@@ -11,6 +11,7 @@ import {
   getAllRegisteredTools,
 } from '@/tools/registry';
 import { setHead } from '@/core/seo/head';
+import { useMedia } from '@/core/ui/useMedia';
 import AdSlot from '@/components/ads/AdSlot.vue';
 import ToolCard from '@/components/catalog/ToolCard.vue';
 import FileIcon from '@/components/catalog/FileIcon.vue';
@@ -103,143 +104,177 @@ watchEffect(() => {
 
 /** Ads go between categories, never at the start or next to the search */
 const AD_AFTER = [1, 5];
+/** Both sides appear only where four cards per row still fit */
+const rightAd = useMedia('(min-width: 1280px)');
+const leftAd = useMedia('(min-width: 1460px)');
 const WHY = [['why1', ShieldCheck], ['why2', Zap], ['why3', Eye]] as const;
 </script>
 
 <template>
-  <div class="space-y-10">
-    <section class="space-y-6 pt-2 sm:pt-6">
-      <div class="max-w-3xl space-y-3">
-        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-text text-balance">
-          {{ t('home.heroTitle') }}
-        </h1>
-        <p class="text-base text-muted text-pretty">{{ t('home.heroText') }}</p>
-      </div>
+  <div class="home">
+    <div class="home__main space-y-10">
+      <section class="space-y-6 pt-2 sm:pt-6">
+        <div class="max-w-3xl space-y-3">
+          <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-text text-balance">
+            {{ t('home.heroTitle') }}
+          </h1>
+          <p class="text-base text-muted text-pretty">{{ t('home.heroText') }}</p>
+        </div>
 
-      <div class="relative max-w-3xl">
-        <Search
-          class="w-5 h-5 text-muted absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
-          aria-hidden="true"
-        />
-        <input
-          v-model="searchQuery"
-          type="search"
-          data-testid="catalog-search-input"
-          :placeholder="t('nav.searchPlaceholder')"
-          :aria-label="t('nav.openSearch')"
-          class="input-control pl-12 py-3.5 text-base"
-        />
-      </div>
+        <div class="relative max-w-3xl">
+          <Search
+            class="w-5 h-5 text-muted absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
+            aria-hidden="true"
+          />
+          <input
+            v-model="searchQuery"
+            type="search"
+            data-testid="catalog-search-input"
+            :placeholder="t('nav.searchPlaceholder')"
+            :aria-label="t('nav.openSearch')"
+            class="input-control pl-12 py-3.5 text-base"
+          />
+        </div>
 
-      <nav
-        class="grid grid-cols-3 lg:grid-cols-9 gap-2 sm:gap-3"
-        :aria-label="t('nav.categories')"
-      >
-        <button
-          v-for="entry in menu"
-          :key="entry.id"
-          type="button"
-          class="category-tile"
-          :style="{ '--cat': `var(--cat-${entry.id})` }"
-          :aria-pressed="selectedCategory === entry.id"
-          :data-testid="`category-tile-${entry.id}`"
-          @click="selectCategory(selectedCategory === entry.id ? 'all' : entry.id)"
+        <nav
+          class="grid grid-cols-3 lg:grid-cols-9 gap-2 sm:gap-3"
+          :aria-label="t('nav.categories')"
         >
-          <FileIcon v-if="entry.id === 'pdf'" kind="pdf" class="category-tile__file" />
-          <span v-else class="category-tile__icon">
-            <component :is="CATEGORY_ICONS[entry.id]" class="w-5 h-5" aria-hidden="true" />
-          </span>
-          <span class="text-[0.8125rem] font-semibold leading-tight">{{ t(`cat.${entry.id}`) }}</span>
-          <span class="category-tile__count">{{ count('home.categoryCount', entry.count) }}</span>
-        </button>
-      </nav>
-    </section>
-
-    <section
-      v-if="!isFiltered && (favoriteTools.length > 0 || recentTools.length > 0)"
-      class="grid grid-cols-1 md:grid-cols-2 gap-6"
-    >
-      <div v-if="favoriteTools.length > 0" class="space-y-3" data-testid="favorites-section">
-        <h2 class="text-sm font-semibold text-text flex items-center gap-2">
-          <Star class="w-4 h-4 text-warning fill-warning" aria-hidden="true" />
-          <span>{{ t('nav.favorites') }}</span>
-        </h2>
-        <div class="flex flex-wrap gap-2">
-          <RouterLink
-            v-for="fav in favoriteTools"
-            :key="fav.manifest.id"
-            :to="`/herramientas/${fav.manifest.slug}`"
-            class="tool-chip"
-            :style="{ '--cat': `var(--cat-${fav.manifest.category})` }"
+          <button
+            v-for="entry in menu"
+            :key="entry.id"
+            type="button"
+            class="category-tile"
+            :style="{ '--cat': `var(--cat-${entry.id})` }"
+            :aria-pressed="selectedCategory === entry.id"
+            :data-testid="`category-tile-${entry.id}`"
+            @click="selectCategory(selectedCategory === entry.id ? 'all' : entry.id)"
           >
-            {{ t(fav.manifest.titleKey) }}
-          </RouterLink>
-        </div>
-      </div>
+            <FileIcon v-if="entry.id === 'pdf'" kind="pdf" class="category-tile__file" />
+            <span v-else class="category-tile__icon">
+              <component :is="CATEGORY_ICONS[entry.id]" class="w-5 h-5" aria-hidden="true" />
+            </span>
+            <span class="text-[0.8125rem] font-semibold leading-tight">{{ t(`cat.${entry.id}`) }}</span>
+            <span class="category-tile__count">{{ count('home.categoryCount', entry.count) }}</span>
+          </button>
+        </nav>
+      </section>
 
-      <div v-if="recentTools.length > 0" class="space-y-3" data-testid="recents-section">
-        <h2 class="text-sm font-semibold text-text flex items-center gap-2">
-          <Clock class="w-4 h-4 text-accent" aria-hidden="true" />
-          <span>{{ t('nav.recents') }}</span>
-        </h2>
-        <div class="flex flex-wrap gap-2">
-          <RouterLink
-            v-for="rec in recentTools"
-            :key="rec.tool.manifest.id"
-            :to="`/herramientas/${rec.tool.manifest.slug}`"
-            class="tool-chip"
-            :style="{ '--cat': `var(--cat-${rec.tool.manifest.category})` }"
-          >
-            {{ t(rec.tool.manifest.titleKey) }}
-          </RouterLink>
-        </div>
-      </div>
-    </section>
-
-    <div v-if="groups.length > 0" class="space-y-10" data-testid="catalog-grid">
-      <div class="flex flex-wrap items-center justify-between gap-2 -mb-4 text-sm text-muted">
-        <p role="status">{{ count('home.toolsCount', filteredTools.length) }}</p>
-        <button v-if="isFiltered" type="button" class="btn-secondary text-xs" data-testid="btn-show-all" @click="clearFilters">
-          {{ t('home.showAll') }}
-        </button>
-      </div>
-
-      <template v-for="(group, i) in groups" :key="group.id">
-        <section class="space-y-4" :aria-labelledby="`group-${group.id}`">
-          <h2 :id="`group-${group.id}`" class="text-xl font-bold text-text">{{ t(`cat.${group.id}`) }}</h2>
-          <div class="tool-grid">
-            <ToolCard v-for="item in group.tools" :key="item.manifest.id" :manifest="item.manifest" />
+      <section
+        v-if="!isFiltered && (favoriteTools.length > 0 || recentTools.length > 0)"
+        class="grid grid-cols-1 md:grid-cols-2 gap-6"
+      >
+        <div v-if="favoriteTools.length > 0" class="space-y-3" data-testid="favorites-section">
+          <h2 class="text-sm font-semibold text-text flex items-center gap-2">
+            <Star class="w-4 h-4 text-warning fill-warning" aria-hidden="true" />
+            <span>{{ t('nav.favorites') }}</span>
+          </h2>
+          <div class="flex flex-wrap gap-2">
+            <RouterLink
+              v-for="fav in favoriteTools"
+              :key="fav.manifest.id"
+              :to="`/herramientas/${fav.manifest.slug}`"
+              class="tool-chip"
+              :style="{ '--cat': `var(--cat-${fav.manifest.category})` }"
+            >
+              {{ t(fav.manifest.titleKey) }}
+            </RouterLink>
           </div>
-        </section>
-        <AdSlot v-if="!isFiltered && AD_AFTER.includes(i)" place="home" :variant="AD_AFTER.indexOf(i) * 2" />
-      </template>
+        </div>
+
+        <div v-if="recentTools.length > 0" class="space-y-3" data-testid="recents-section">
+          <h2 class="text-sm font-semibold text-text flex items-center gap-2">
+            <Clock class="w-4 h-4 text-accent" aria-hidden="true" />
+            <span>{{ t('nav.recents') }}</span>
+          </h2>
+          <div class="flex flex-wrap gap-2">
+            <RouterLink
+              v-for="rec in recentTools"
+              :key="rec.tool.manifest.id"
+              :to="`/herramientas/${rec.tool.manifest.slug}`"
+              class="tool-chip"
+              :style="{ '--cat': `var(--cat-${rec.tool.manifest.category})` }"
+            >
+              {{ t(rec.tool.manifest.titleKey) }}
+            </RouterLink>
+          </div>
+        </div>
+      </section>
+
+      <div v-if="groups.length > 0" class="space-y-10" data-testid="catalog-grid">
+        <div class="flex flex-wrap items-center justify-between gap-2 -mb-4 text-sm text-muted">
+          <p role="status">{{ count('home.toolsCount', filteredTools.length) }}</p>
+          <button v-if="isFiltered" type="button" class="btn-secondary text-xs" data-testid="btn-show-all" @click="clearFilters">
+            {{ t('home.showAll') }}
+          </button>
+        </div>
+
+        <template v-for="(group, i) in groups" :key="group.id">
+          <section class="space-y-4" :aria-labelledby="`group-${group.id}`">
+            <h2 :id="`group-${group.id}`" class="text-xl font-bold text-text">{{ t(`cat.${group.id}`) }}</h2>
+            <div class="tool-grid">
+              <ToolCard v-for="item in group.tools" :key="item.manifest.id" :manifest="item.manifest" />
+            </div>
+          </section>
+          <AdSlot v-if="!isFiltered && AD_AFTER.includes(i)" place="home" :variant="AD_AFTER.indexOf(i) * 2" />
+        </template>
+      </div>
+
+      <section v-else class="panel-card p-10 text-center space-y-3">
+        <p class="text-sm text-muted">{{ t('home.searchEmpty') }}</p>
+        <button type="button" class="btn-secondary text-xs" @click="clearFilters">
+          {{ t('home.clearFilters') }}
+        </button>
+      </section>
+
+      <section v-if="!isFiltered" class="space-y-5 border-t border-border pt-10" aria-labelledby="why">
+        <h2 id="why" class="text-xl font-bold text-text">{{ t('home.why', { name: store.brandConfig.brand.name }) }}</h2>
+        <div class="grid gap-6 md:grid-cols-3">
+          <div v-for="[key, icon] in WHY" :key="key" class="space-y-1.5">
+            <component :is="icon" class="w-6 h-6 text-primary" aria-hidden="true" />
+            <h3 class="font-semibold text-text">{{ t(`home.${key}.title`) }}</h3>
+            <p class="text-sm text-muted leading-relaxed">{{ t(`home.${key}.text`) }}</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <RouterLink to="/nosotros" class="btn-secondary">{{ t('nav.about') }}</RouterLink>
+          <RouterLink to="/preguntas-frecuentes" class="btn-secondary">{{ t('nav.faq') }}</RouterLink>
+        </div>
+      </section>
     </div>
 
-    <section v-else class="panel-card p-10 text-center space-y-3">
-      <p class="text-sm text-muted">{{ t('home.searchEmpty') }}</p>
-      <button type="button" class="btn-secondary text-xs" @click="clearFilters">
-        {{ t('home.clearFilters') }}
-      </button>
-    </section>
-
-    <section v-if="!isFiltered" class="space-y-5 border-t border-border pt-10" aria-labelledby="why">
-      <h2 id="why" class="text-xl font-bold text-text">{{ t('home.why', { name: store.brandConfig.brand.name }) }}</h2>
-      <div class="grid gap-6 md:grid-cols-3">
-        <div v-for="[key, icon] in WHY" :key="key" class="space-y-1.5">
-          <component :is="icon" class="w-6 h-6 text-primary" aria-hidden="true" />
-          <h3 class="font-semibold text-text">{{ t(`home.${key}.title`) }}</h3>
-          <p class="text-sm text-muted leading-relaxed">{{ t(`home.${key}.text`) }}</p>
-        </div>
-      </div>
-      <div class="flex flex-wrap gap-3">
-        <RouterLink to="/nosotros" class="btn-secondary">{{ t('nav.about') }}</RouterLink>
-        <RouterLink to="/preguntas-frecuentes" class="btn-secondary">{{ t('nav.faq') }}</RouterLink>
-      </div>
-    </section>
+    <!-- They stay during a search: taking them away would move the results -->
+    <AdSlot v-if="rightAd" place="sides" :variant="3" class="home__side home__side--right" />
+    <AdSlot v-if="leftAd" place="sides" :variant="1" class="home__side home__side--left" />
   </div>
 </template>
 
 <style scoped>
+.home {
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+}
+.home__main {
+  flex: 1;
+  min-width: 0;
+  max-width: 77rem;
+}
+.home__side {
+  flex-shrink: 0;
+  align-self: flex-start;
+}
+.home__side--left {
+  order: -1;
+}
+/* Google allows a single ad to follow the page, and only while it is seen whole */
+@media (min-height: 730px) {
+  .home__side--right {
+    position: sticky;
+    top: 5.5rem;
+  }
+}
+
 .tool-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));

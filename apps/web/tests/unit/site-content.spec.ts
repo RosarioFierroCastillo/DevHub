@@ -44,7 +44,7 @@ describe('Ads', () => {
   it('ships as a test version, without contacting anyone', () => {
     const { config, warnings } = validateBrandConfig(brand);
     expect(warnings).toEqual([]);
-    expect(config.ads).toEqual({ mode: 'preview', client: null, slots: { home: null, sidebar: null, guide: null } });
+    expect(config.ads).toEqual({ mode: 'preview', client: null, slots: { home: null, sides: null, sidebar: null, guide: null } });
     expect(FALLBACK_BRAND_CONFIG.ads.mode).toBe('off');
   });
   it('turns off when the account is missing or malformed', () => {

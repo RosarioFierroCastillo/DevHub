@@ -274,7 +274,7 @@ Pedido por `Gus05Aguilar`. Decisiones y límites en el [ADR 0014](decisions/0014
 |---|---|
 | `npm run lint`, `npm run typecheck`, `npm run build` | Sin errores |
 | `npm run test:run` | `79` archivos, `650` pruebas aprobadas |
-| `npm run test:e2e` (con `PW_CHANNEL=msedge`) | `78/78` aprobadas |
+| `npm run test:e2e` (con `PW_CHANNEL=msedge`) | `79/79` aprobadas |
 | Todas las páginas a 320 y 768 px | Ninguna se sale de la pantalla |
 
 **No probado:** anuncios reales de Google (se simularon), la política CSP con `nonce`, el cambio de `Caddyfile.web` en un servidor, celulares reales, Safari, Chrome y Firefox.
