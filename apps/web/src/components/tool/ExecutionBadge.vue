@@ -16,7 +16,7 @@ const label = computed(() => {
   return t('exec.hybrid');
 });
 
-const hint = computed(() => (props.mode === 'local' ? t('exec.localHint') : ''));
+const hint = computed(() => t(props.mode === 'local' ? 'exec.localHint' : 'exec.serverHint'));
 </script>
 
 <template>

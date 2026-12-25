@@ -41,6 +41,7 @@ export const CORE_MESSAGES: Record<SupportedLocale, Record<string, string>> = {
     'exec.local': 'Procesamiento local',
     'exec.localHint': 'Tus datos nunca salen de este navegador ni se guardan al cerrar.',
     'exec.server': 'Requiere servidor',
+    'exec.serverHint': 'Lo que escribas se envía al servidor de este sitio para hacer la consulta. No se guarda.',
     'exec.hybrid': 'Híbrido',
 
     'tool.stepInput': 'Entrada',
@@ -70,6 +71,7 @@ export const CORE_MESSAGES: Record<SupportedLocale, Record<string, string>> = {
 
     'legal.privacyTitle': 'Aviso de Privacidad Técnica (Configuración Provisional)',
     'legal.privacyBody': 'Las utilerías marcadas como "Procesamiento local" ejecutan sus algoritmos íntegramente en tu navegador. No enviamos, registramos ni almacenamos tus textos, archivos, consultas SQL, logs o contraseñas. En tu navegador solo se guardan preferencias visuales e identificadores de herramientas favoritas o recientes, además de una copia de los archivos de la aplicación para usarla sin conexión. El servidor web puede registrar metadatos estándar de conexión HTTP (IP y ruta solicitada) por seguridad operativa.',
+    'legal.privacyNetwork': 'Las utilerías marcadas como "Requiere servidor" envían el dominio o la dirección que escribas al servidor de este sitio, que consulta a un servicio de nombres (DNS) y se conecta al sitio indicado. No se guarda historial. Tu dirección IP se usa durante un minuto, solo en memoria, para limitar el número de consultas.',
     'legal.termsTitle': 'Condiciones de Uso Técnico (Configuración Provisional)',
     'legal.termsBody': 'Los scripts SQL, comandos de consola, expresiones y transformaciones generadas son artefactos de texto para revisión profesional previa. La plataforma nunca ejecuta código sobre sistemas externos. Valida siempre respaldos y transacciones antes de aplicar cambios en entornos productivos.',
     'notFound.title': 'Página o herramienta no encontrada',
@@ -115,6 +117,7 @@ export const CORE_MESSAGES: Record<SupportedLocale, Record<string, string>> = {
     'exec.local': 'Local processing',
     'exec.localHint': 'Your inputs never leave this browser and are discarded on exit.',
     'exec.server': 'Server processing',
+    'exec.serverHint': 'What you type is sent to this site\'s server to run the query. It is not stored.',
     'exec.hybrid': 'Hybrid',
 
     'tool.stepInput': 'Input',
@@ -144,6 +147,7 @@ export const CORE_MESSAGES: Record<SupportedLocale, Record<string, string>> = {
 
     'legal.privacyTitle': 'Technical Privacy Notice (Provisional Configuration)',
     'legal.privacyBody': 'Utilities badged as "Local processing" run entirely inside your browser. We never transmit, log, or store your text, files, SQL queries, logs, or passwords. Only theme/locale preferences and favorite/recent utility IDs are kept in local browser storage, plus a copy of the application files for offline use. Standard HTTP access metadata (IP and requested route) may be observed by the web server for operational security.',
+    'legal.privacyNetwork': 'Utilities badged as "Server processing" send the domain or address you type to this site\'s server, which queries a name service (DNS) and connects to that site. No history is stored. Your IP address is used for one minute, in memory only, to limit the number of queries.',
     'legal.termsTitle': 'Technical Terms of Use (Provisional Configuration)',
     'legal.termsBody': 'Generated SQL scripts, shell commands, expressions, and transformations are plain-text artifacts intended for professional review. The platform never executes generated code against external infrastructure. Always verify backups and transactions before applying modifications in production.',
     'notFound.title': 'Page or utility not found',

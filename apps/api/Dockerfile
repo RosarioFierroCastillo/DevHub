@@ -17,8 +17,12 @@ RUN dotnet publish src/Platform.Api/Platform.Api.csproj \
 FROM mcr.microsoft.com/dotnet/aspnet:8.0.11-alpine3.20 AS runtime
 WORKDIR /app
 
+# The project sets InvariantGlobalization=false, which needs ICU; Alpine images do not include it
+RUN apk add --no-cache icu-libs
+
 ENV ASPNETCORE_URLS=http://+:8080 \
     DOTNET_RUNNING_IN_CONTAINER=true \
+    DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=false \
     DOTNET_EnableDiagnostics=0
 
 COPY --from=build /app/publish ./

@@ -45,7 +45,7 @@
 - **Flujos (`F3-11`):** las recetas solo pueden nombrar pasos existentes con opciones validadas; no contienen código ni los textos del usuario.
 - **Anonimizador (`F3-07`):** trabaja con reglas y puede omitir datos. La pantalla pide revisar el resultado.
 - **Uso sin conexión (`F2-27`):** la copia local contiene solo archivos de la aplicación, nunca entradas ni resultados.
-- **Herramientas de red (`F3-01` a `F3-04`):** no publicadas; `networkTools` está fijo en `false` en la web y `ENABLE_NETWORK_TOOLS` en el API.
+- **Herramientas de red (`F3-01` a `F3-04`):** apagadas por omisión en la página y en el servidor. Corren en un proceso sin acceso a PostgreSQL que solo se conecta a direcciones públicas validadas. Controles y límites en el [ADR 0008](decisions/0008-isolated-network-tools.md). Pendiente de revisión independiente.
 
 ---
 
@@ -58,4 +58,4 @@
   - Contenedores `web` (`UID 10001`) y `api` (`$APP_UID`) se ejecutan sin privilegios `root` y con `no-new-privileges:true`.
   - PostgreSQL reside en una red interna (`internal: true`) sin salida a internet ni puertos publicados al host en `infra/compose.prod.yml`.
   - Rol de aplicación configurado con `NOSUPERUSER NOCREATEDB NOCREATEROLE` (`infra/postgres/init-app-role.sh`) y consultas 100% parametrizadas vía EF Core / Npgsql.
-  - `ENABLE_NETWORK_TOOLS=false` y `MAX_ENABLED_PHASE=1` son forzados y validados al arranque del API; el backend aborta si se intenta habilitar herramientas de red en el build de Fase 1.
+  - `MAX_ENABLED_PHASE=1` se valida al arrancar el API. Con `ENABLE_NETWORK_TOOLS=true` el proceso atiende solo las herramientas de red y se niega a arrancar si recibe variables de PostgreSQL.

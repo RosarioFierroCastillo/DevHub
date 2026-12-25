@@ -111,3 +111,35 @@ Genera en `./backups/<UTC_TIMESTAMP>/`:
    docker compose --env-file .env.prod -f infra/compose.prod.yml up -d --build
    ./infra/scripts/smoke-test.sh
    ```
+
+---
+
+## 7. Herramientas de Red (`F3-01` a `F3-04`), opcionales
+
+Están apagadas. Actívalas primero en un servidor de ensayo, no en producción.
+
+```bash
+# 1. En .env.prod: servidores DNS que recibirán los dominios consultados, y la IP pública del propio VPS
+# NETWORK_DNS_SERVERS=1.1.1.1,9.9.9.9
+# NETWORK_BLOCKED_CIDRS=<IP_DEL_VPS>/32
+
+# 2. Cortafuegos, como root. Repetir en cada arranque del VPS y después de reiniciar Docker
+NETWORK_DNS_SERVERS=1.1.1.1,9.9.9.9 ./infra/scripts/network-egress-firewall.sh apply
+
+# 3. Desplegar con el servicio aislado (se detiene si falta el cortafuegos)
+NETWORK_TOOLS=true ./infra/scripts/deploy.sh
+```
+
+Comprueba el aislamiento desde dentro del contenedor. **Los tres primeros deben fallar** y el último debe funcionar:
+
+```bash
+NT="docker compose --env-file .env.prod -f infra/compose.prod.yml -f infra/compose.network.yml exec network-tools"
+$NT wget -T 5 -q -O- http://169.254.169.254/
+$NT wget -T 5 -q -O- http://api:8080/health/live
+$NT nc -w 5 -z postgres 5432
+$NT wget -T 5 -q -O /dev/null http://1.1.1.1/ && echo "internet: correcto"
+```
+
+Abre `https://<dominio>/api/v1/network/ip` desde dos conexiones distintas (por ejemplo, casa y celular): cada una debe mostrar su propia IP. Si todo es correcto, cambia `networkTools` a `true` en `brand.json` para mostrar las herramientas.
+
+**Para apagarlas:** regresa `networkTools` a `false` y despliega sin `NETWORK_TOOLS`, agregando `--remove-orphans` para retirar el servicio.

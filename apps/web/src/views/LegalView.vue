@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router';
 import { useI18n } from '@/i18n/useI18n';
+import { useAppStore } from '@/stores/appStore';
 
 defineProps<{
   kind: 'privacy' | 'terms';
 }>();
 
 const { t } = useI18n();
+const store = useAppStore();
 </script>
 
 <template>
@@ -16,6 +18,12 @@ const { t } = useI18n();
     </h1>
     <p class="text-sm text-muted leading-relaxed">
       {{ kind === 'privacy' ? t('legal.privacyBody') : t('legal.termsBody') }}
+    </p>
+    <p
+      v-if="kind === 'privacy' && store.brandConfig.features.networkTools"
+      class="text-sm text-muted leading-relaxed"
+    >
+      {{ t('legal.privacyNetwork') }}
     </p>
     <div>
       <RouterLink to="/" class="btn-secondary text-xs">

@@ -58,12 +58,6 @@ public sealed class PlatformRuntimeOptions
                 $"MAX_ENABLED_PHASE={options.MaxEnabledPhase} no está autorizado en el build de Fase 1 (MVP). Valor permitido: 1.");
         }
 
-        if (options.EnableNetworkTools)
-        {
-            throw new InvalidOperationException(
-                "ENABLE_NETWORK_TOOLS=true está prohibido en Fase 1 (MVP). Mantener en false hasta completar controles SSRF de Fase 3.");
-        }
-
         if (options.MaxUploadBytes is < 1024 or > 104_857_600)
         {
             throw new InvalidOperationException(

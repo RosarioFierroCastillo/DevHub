@@ -105,6 +105,9 @@ export const FALLBACK_BRAND_CONFIG: BrandConfig = {
   },
 };
 
+/** Need the isolated network service; hidden unless features.networkTools is true */
+export const NETWORK_TOOL_IDS: ReadonlySet<string> = new Set(['F3-01', 'F3-02', 'F3-03', 'F3-04']);
+
 const HEX_COLOR_RE = /^#([0-9a-fA-F]{6})$/;
 const SAFE_RADIUS_RE = /^\d{1,2}(px|rem)$/;
 const SAFE_FONT_RE = /^[a-zA-Z0-9\s,'\-_]+$/;
@@ -379,7 +382,7 @@ export function validateBrandConfig(raw: unknown): BrandValidationResult {
     },
     features: {
       maxEnabledPhase: Math.min(requestedPhase, AUTHORIZED_BUILD_MAX_PHASE) as 1 | 2 | 3,
-      networkTools: false,
+      networkTools: rawFeatures.networkTools === true,
       telemetry: false,
       overrides,
     },

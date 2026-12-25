@@ -30,7 +30,7 @@ test.describe('Phase 2 and 3 tools under the production policy', () => {
       page.on('pageerror', (e) => problems.push(e.message));
       page.on('console', (m) => m.type() === 'error' && problems.push(m.text()));
       page.on('request', (r) => /^(blob|data):/.test(r.url()) || r.url().startsWith('http://127.0.0.1:4173/') || problems.push(`external: ${r.url()}`));
-      for (const { manifest, definition } of [...phase2Tools, ...phase3Tools].filter((_, i) => i % GROUPS === g)) {
+      for (const { manifest, definition } of [...phase2Tools, ...phase3Tools].filter((t) => t.manifest.execution === 'local').filter((_, i) => i % GROUPS === g)) {
         await test.step(manifest.id, async () => {
           await page.goto(`/herramientas/${manifest.slug}`);
           const output = page.getByTestId(`${manifest.id.toLowerCase()}-output`);

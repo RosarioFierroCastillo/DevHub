@@ -5,6 +5,7 @@ import {
   applyBrandTokensToDocument,
   FALLBACK_BRAND_CONFIG,
   loadRuntimeBrandConfig,
+  NETWORK_TOOL_IDS,
   type BrandConfig,
   type ThemeMode,
 } from '@/config/brandSchema';
@@ -185,6 +186,7 @@ export const useAppStore = defineStore('app', () => {
 
   function isToolEnabled(toolId: string, toolPhase: 1 | 2 | 3): boolean {
     if (toolPhase > brandConfig.value.features.maxEnabledPhase) return false;
+    if (NETWORK_TOOL_IDS.has(toolId) && !brandConfig.value.features.networkTools) return false;
     const override = brandConfig.value.features.overrides[toolId];
     if (override === false) return false;
     return true;

@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Platform.Api.Configuration;
 using Platform.Api.Data;
 using Platform.Api.Data.Entities;
+using Platform.Api.Network;
 using Platform.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -11,20 +12,30 @@ var builder = WebApplication.CreateBuilder(args);
 var runtimeOptions = PlatformRuntimeOptions.LoadAndValidate(builder.Configuration);
 builder.Services.AddSingleton(runtimeOptions);
 
+// With network tools enabled this process serves only those: it has no database and no catalog
+var networkOptions = runtimeOptions.EnableNetworkTools ? NetworkToolsOptions.LoadAndValidate(builder.Configuration) : null;
+
 builder.WebHost.ConfigureKestrel(kestrel =>
 {
     kestrel.AddServerHeader = false;
-    kestrel.Limits.MaxRequestBodySize = runtimeOptions.MaxUploadBytes;
+    kestrel.Limits.MaxRequestBodySize = networkOptions is null ? runtimeOptions.MaxUploadBytes : NetworkToolsOptions.MaxRequestBytes;
 });
 
-var postgresConn = PlatformRuntimeOptions.ResolvePostgresConnectionString(builder.Configuration);
-builder.Services.AddDbContext<PlatformDbContext>(db =>
+if (networkOptions is null)
 {
-    db.UseNpgsql(postgresConn, npgsql =>
+    var postgresConn = PlatformRuntimeOptions.ResolvePostgresConnectionString(builder.Configuration);
+    builder.Services.AddDbContext<PlatformDbContext>(db =>
     {
-        npgsql.MigrationsHistoryTable("__ef_migrations_history");
+        db.UseNpgsql(postgresConn, npgsql =>
+        {
+            npgsql.MigrationsHistoryTable("__ef_migrations_history");
+        });
     });
-});
+}
+else
+{
+    builder.Services.AddNetworkTools(networkOptions);
+}
 
 builder.Services.AddProblemDetails(options =>
 {
@@ -58,7 +69,7 @@ if (runtimeOptions.AllowedCorsOrigins.Length > 0)
 var app = builder.Build();
 
 // Support explicit CLI migration mode (`dotnet Platform.Api.dll --migrate`) for controlled release rollout
-if (args.Contains("--migrate", StringComparer.OrdinalIgnoreCase))
+if (networkOptions is null && args.Contains("--migrate", StringComparer.OrdinalIgnoreCase))
 {
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
@@ -67,12 +78,17 @@ if (args.Contains("--migrate", StringComparer.OrdinalIgnoreCase))
     return;
 }
 
-if (runtimeOptions.AutoMigrateOnStartup)
+if (networkOptions is null && runtimeOptions.AutoMigrateOnStartup)
 {
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
     await db.Database.MigrateAsync();
     await SeedBaselineMetadataAsync(db);
+}
+
+if (networkOptions is not null)
+{
+    app.UseForwardedHeaders();
 }
 
 app.UseExceptionHandler(exceptionApp =>
@@ -134,6 +150,14 @@ app.MapGet("/health/live", () =>
     }))
    .WithName("HealthLive")
    .WithTags("Health");
+
+if (networkOptions is not null)
+{
+    app.UseRateLimiter();
+    app.MapNetworkTools();
+    app.Run();
+    return;
+}
 
 app.MapGet("/health/ready", async (PlatformDbContext db, CancellationToken ct) =>
 {

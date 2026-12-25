@@ -20,7 +20,7 @@
 
 - **Fase 2:** Completada, `F2-01` a `F2-27` (49 pantallas).
 - **Fase 3 local:** Completada, `F3-05` a `F3-17` (16 pantallas).
-- **Fase 3 de red, `F3-01` a `F3-04`:** No iniciada y no publicada. Requiere cambios y pruebas de seguridad en el API.
-- **Evidencia:** `eslint` y `vue-tsc` sin errores; `459/459` pruebas unitarias; `21/21` pruebas de navegador en Edge.
-- **Sin ejecutar:** API .NET, Docker, PostgreSQL y VPS.
+- **Fase 3 de red, `F3-01` a `F3-04`:** Construida y probada, pero apagada. Falta ensayar su aislamiento en un servidor con Docker (ADR 0008).
+- **Evidencia:** `eslint` y `vue-tsc` sin errores; `474/474` pruebas unitarias; `24/24` pruebas de navegador en Edge; `148/148` pruebas del API en Windows.
+- **Sin ejecutar:** Docker, PostgreSQL y VPS.
 - **Por atender:** `npm audit` reporta 2 avisos altos en `jsdom` (solo desarrollo), que harán fallar el CI.

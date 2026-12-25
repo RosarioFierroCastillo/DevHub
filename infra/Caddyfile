@@ -18,6 +18,11 @@
     -Server
   }
 
+  # Network tools live in their own isolated service. Without it, the API answers 404.
+  handle /api/v1/network/* {
+    reverse_proxy {$NETWORK_TOOLS_UPSTREAM:api:8080}
+  }
+
   # API and Health routes go directly to ASP.NET Core without SPA fallback
   handle /api/* {
     reverse_proxy api:8080

@@ -15,7 +15,8 @@
    - Incluyen pruebas de determinismo (misma entrada + opciones = misma salida) e invariantes estructurales/criptográficos para `F1-13` (UUID v4) y `F1-14` (Contraseñas CSPRNG).
 
 3. **Pruebas de Backend y Persistencia (`xUnit` en `apps/api`):**
-   - Validan `/health/live`, `/health/ready` (`503 ProblemDetails` sin stack traces ante fallo de DB), `/api/v1/tools` (20 utilerías locales de Fase 1 + fusión de `tool_metadata`), bloqueo de fases >1 y bloqueo de `ENABLE_NETWORK_TOOLS=true`.
+   - Validan `/health/live`, `/health/ready` (`503 ProblemDetails` sin stack traces ante fallo de DB), `/api/v1/tools` (20 utilerías locales de Fase 1 + fusión de `tool_metadata`), y bloqueo de fases >1.
+   - `NetworkGuardTests` y `NetworkToolsTests` atacan las herramientas de red con respuestas controladas, sin usar internet: direcciones prohibidas, DNS cambiante, redirecciones, certificados, límites y registro. La política de direcciones siempre es la real.
    - Soportan ejecución contra PostgreSQL 16 real definiendo `TEST_POSTGRES_CONNECTION_STRING` (automatizado en `.github/workflows/ci.yml`).
 
 4. **Pruebas End-to-End y Privacidad de Red (`Playwright` en `apps/web`):**

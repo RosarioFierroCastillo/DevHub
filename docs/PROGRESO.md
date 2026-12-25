@@ -1,7 +1,7 @@
 # Registro de Progreso y Evidencia — Plataforma de Utilerías TI
 
 **Fases activas en la web:** 1, 2 y 3 (85 herramientas locales).  
-**Pendiente de Fase 3:** `F3-01` a `F3-04` (herramientas de red en servidor), no publicadas.  
+**Construidas y apagadas:** `F3-01` a `F3-04` (herramientas de red en servidor). Falta ensayar su aislamiento en Docker.  
 **Autorización:** el 2026-12-24, `Gus05Aguilar` informó que el responsable y él autorizaron completar los pendientes. Falta que el responsable actualice la fase activa en `AGENTS.md`.  
 **IA en producción:** Prohibida y verificada como ausente (`0` dependencias / `0` endpoints de IA).
 
@@ -60,26 +60,32 @@
 |---|---|
 | `npm run lint` | `0` errores |
 | `npm run typecheck` | `0` errores |
-| `npm run test:run` | `63` archivos, `459` pruebas aprobadas |
+| `npm run test:run` | `64` archivos, `474` pruebas aprobadas |
 | `npm run build` | Correcto. Carga inicial de unos 0.4 MB (antes unos 5.6 MB) |
-| `npm run test:e2e` (con `PW_CHANNEL=msedge`) | `21/21` aprobadas. Todas las herramientas de Fases 2 y 3 en español e inglés, con la política CSP de producción y sin peticiones externas |
+| `npm run test:e2e` (con `PW_CHANNEL=msedge`) | `24/24` aprobadas. Todas las herramientas locales de Fases 2 y 3 en español e inglés, con la política CSP de producción y sin peticiones externas |
+| `dotnet test -c Release` (SDK 8.0.428) | `148/148` aprobadas, `0` advertencias |
+| `dotnet list package --vulnerable --include-transitive` | API sin avisos. En el proyecto de pruebas, `SQLitePCLRaw.lib.e_sqlite3` 2.1.6 (indirecto) tiene un aviso alto; no forma parte del programa publicado |
+| Consultas reales `F3-01` a `F3-04` desde la página | DNS, redirección a HTTPS, certificado válido, vencido y autofirmado correctos. `localtest.me`, un dominio público que apunta a `127.0.0.1`, quedó bloqueado |
 | `npm audit` | **2 avisos altos** en `jsdom`/`parse5`, solo de desarrollo. El CI usa `--audit-level=moderate`, así que fallará hasta actualizar `jsdom` |
 
 ### 3.2 No ejecutado
 
-- **API .NET:** no se modificó ni se probó en esta entrega; el equipo no tiene el SDK. El API sigue limitado a la Fase 1 y su lista `/api/v1/tools` solo incluye esas 20 herramientas. La página no depende de ella.
-- **Docker, PostgreSQL y VPS:** sin ensayo. Incluye los cambios de caché en `Caddyfile.web`.
+- **API .NET en Linux:** las pruebas corrieron en Windows; en Linux las ejecuta el CI. El API principal sigue limitado a la Fase 1 y su lista `/api/v1/tools` solo incluye esas 20 herramientas. La página no depende de ella.
+- **Docker, PostgreSQL y VPS:** sin ensayo. Incluye los cambios de caché en `Caddyfile.web`, el servicio `network-tools`, su cortafuegos (solo se revisaron las reglas que genera, sin aplicarlas) y la biblioteca ICU agregada al `Dockerfile` del API.
 - **Chrome, Firefox, Safari y celulares:** no se probaron en esta entrega.
-- **Revisión independiente** del cifrado (`F3-08`, ADR 0007) y de accesibilidad.
+- **Revisión independiente** del cifrado (`F3-08`, ADR 0007), de las herramientas de red (ADR 0008) y de accesibilidad.
 
-### 3.3 `F3-01` a `F3-04`: no publicadas
+### 3.3 `F3-01` a `F3-04`: construidas y apagadas
 
-Consulta de IP pública, DNS, verificador de sitios y verificador TLS se ejecutan en el servidor. La especificación (8.1) exige probar la protección contra accesos a redes internas (SSRF), cuotas y aislamiento antes de activarlas. No aparecen en el catálogo ni simulan resultados. `ENABLE_NETWORK_TOOLS` sigue en `false`.
+El programa y sus pruebas de ataque están terminados: direcciones internas en todas sus notaciones, DNS que cambia de respuesta, redirecciones a destinos prohibidos, límites, certificados inválidos y privacidad del registro. Diseño en el [ADR 0008](decisions/0008-isolated-network-tools.md).
+
+La especificación (8.1) también exige aislamiento de red, y eso solo se puede comprobar en un servidor con Docker. Hasta entonces no aparecen en el catálogo. Pasos para ensayarlas y activarlas en [`deployment.md`](deployment.md), sección 7.
 
 ### 3.4 Correcciones a la Fase 1
 
 - Los colores con transparencia no se aplicaban: la barra superior se veía encimada con el contenido y las diferencias no tenían fondo.
 - El editor Monaco se descargaba al abrir cualquier página; ahora solo cuando se usa.
+- La imagen Docker del API no incluía ICU, que el proyecto exige (`InvariantGlobalization=false`); es probable que el contenedor no arrancara. Se agregó `icu-libs`, sin ensayar.
 
 ### 3.5 Matriz de Fase 2
 
@@ -155,7 +161,10 @@ Consulta de IP pública, DNS, verificador de sitios y verificador TLS se ejecuta
 | `F3-16B` | Listas de verificación | `/herramientas/listas-verificacion` | `f3-16-prioritization/` | Completado |
 | `F3-17A` | Editor Markdown | `/herramientas/editor-markdown` | `f3-17-markdown-diagrams/` | Completado |
 | `F3-17B` | Generador de diagramas | `/herramientas/generador-diagramas` | `f3-17-markdown-diagrams/` | Completado |
-| `F3-01`–`F3-04` | Herramientas de red en servidor | — | — | No iniciado |
+| `F3-01` | Mi IP pública | `/herramientas/ip-publica` | `f3-01-public-ip/`, `network/` | Construida, apagada |
+| `F3-02` | Consulta DNS | `/herramientas/consulta-dns` | `f3-02-dns-lookup/`, `network/` | Construida, apagada |
+| `F3-03` | Verificador de sitios | `/herramientas/verificador-sitios` | `f3-03-site-checker/`, `network/` | Construida, apagada |
+| `F3-04` | Verificador TLS/SSL | `/herramientas/verificador-tls` | `f3-04-tls-checker/`, `network/` | Construida, apagada |
 
 ---
 

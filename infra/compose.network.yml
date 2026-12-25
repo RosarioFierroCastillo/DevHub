@@ -1,0 +1,61 @@
+# Herramientas de red F3-01 a F3-04. Se agrega a compose.prod.yml solo cuando el dueño decide activarlas:
+#   docker compose --env-file .env.prod -f infra/compose.prod.yml -f infra/compose.network.yml up -d
+# Este servicio sale a internet, así que no comparte red con PostgreSQL ni con la API principal.
+# Antes de activarlo instala el cortafuegos: infra/scripts/network-egress-firewall.sh
+
+services:
+  network-tools:
+    build:
+      context: ..
+      dockerfile: apps/api/Dockerfile
+    restart: always
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      MAX_ENABLED_PHASE: "1"
+      ENABLE_NETWORK_TOOLS: "true"
+      NETWORK_DNS_SERVERS: ${NETWORK_DNS_SERVERS:?NETWORK_DNS_SERVERS required}
+      # Direcciones públicas propias que tampoco deben consultarse, por ejemplo la del VPS
+      NETWORK_BLOCKED_CIDRS: ${NETWORK_BLOCKED_CIDRS:-}
+      NETWORK_REQUESTS_PER_MINUTE: ${NETWORK_REQUESTS_PER_MINUTE:-20}
+      NETWORK_TARGET_REQUESTS_PER_MINUTE: ${NETWORK_TARGET_REQUESTS_PER_MINUTE:-30}
+      NETWORK_MAX_CONCURRENCY: ${NETWORK_MAX_CONCURRENCY:-10}
+      # Solo Caddy está en esta red; es el único que puede informar la IP del visitante
+      TRUSTED_PROXY_CIDRS: 172.31.251.0/28
+    networks:
+      - network_proxy
+      - network_egress
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 256M
+
+  caddy:
+    environment:
+      NETWORK_TOOLS_UPSTREAM: network-tools:8080
+    depends_on:
+      network-tools:
+        condition: service_healthy
+    networks:
+      - proxy_internal
+      - public_egress
+      - network_proxy
+
+networks:
+  network_proxy:
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.31.251.0/28
+  network_egress:
+    driver: bridge
+    driver_opts:
+      # Nombre fijo para que el cortafuegos pueda reconocer esta red
+      com.docker.network.bridge.name: br-nettools

@@ -129,7 +129,7 @@ Aplicación web modular, determinista y autocontenida para resolver en segundos 
 | `F3-17A` | Editor Markdown | `/herramientas/editor-markdown` | Texto, Código y Formatos |
 | `F3-17B` | Generador de diagramas | `/herramientas/generador-diagramas` | Texto, Código y Formatos |
 
-> `F3-01` a `F3-04` (IP pública, DNS, verificador de sitios y TLS) necesitan el servidor y **no están disponibles**. Ver [`docs/PROGRESO.md`](docs/PROGRESO.md).
+> `F3-01` a `F3-04` (IP pública, DNS, verificador de sitios y TLS) necesitan un servicio aislado en el servidor. Están construidas y **apagadas**. Para activarlas, ver [`docs/deployment.md`](docs/deployment.md), sección 7.
 
 ---
 

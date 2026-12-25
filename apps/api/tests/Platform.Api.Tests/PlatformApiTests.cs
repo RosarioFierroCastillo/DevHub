@@ -17,7 +17,7 @@ namespace Platform.Api.Tests;
 public sealed class PlatformApiTests
 {
     [Fact]
-    public void RuntimeOptions_BlocksPhaseAboveMvpAndBlocksNetworkTools()
+    public void RuntimeOptions_BlocksPhaseAboveMvp()
     {
         var invalidPhaseConfig = new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?>
@@ -29,17 +29,6 @@ public sealed class PlatformApiTests
 
         Assert.Throws<InvalidOperationException>(() =>
             PlatformRuntimeOptions.LoadAndValidate(invalidPhaseConfig));
-
-        var invalidNetConfig = new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?>
-            {
-                ["MAX_ENABLED_PHASE"] = "1",
-                ["ENABLE_NETWORK_TOOLS"] = "true"
-            })
-            .Build();
-
-        Assert.Throws<InvalidOperationException>(() =>
-            PlatformRuntimeOptions.LoadAndValidate(invalidNetConfig));
     }
 
     [Fact]
