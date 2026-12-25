@@ -25,6 +25,8 @@ import { f223Tool } from '@/tools/f2-23-transfer-calculator';
 import { f224Tool } from '@/tools/f2-24-storage-calculator';
 import { f225aTool, f225bTool, f225cTool, f225dTool } from '@/tools/f2-25-date-calculators';
 import { f226Tool } from '@/tools/f2-26-advanced-concurrency';
+import { f231aTool, f231bTool, f231cTool, f231dTool, f231eTool } from '@/tools/f2-31-pdf-to-office';
+import { f232aTool, f232bTool, f232cTool, f232dTool } from '@/tools/f2-32-office-to-pdf';
 
 export const phase2Tools: SchemaTool[] = [
   f201Tool, f202Tool, f203aTool, f203bTool, f204Tool,
@@ -35,4 +37,5 @@ export const phase2Tools: SchemaTool[] = [
   f216aTool, f216bTool, f216cTool, f217aTool, f217bTool,
   f218aTool, f218bTool, f218cTool, f219Tool, f220aTool, f220bTool, f220cTool, f221Tool,
   f222aTool, f222bTool, f223Tool, f224Tool, f225aTool, f225bTool, f225cTool, f225dTool, f226Tool,
+  f231aTool, f231bTool, f231cTool, f231dTool, f231eTool, f232aTool, f232bTool, f232cTool, f232dTool,
 ];

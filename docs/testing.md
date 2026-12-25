@@ -27,6 +27,7 @@
    - `tests/unit/schema-tools.spec.ts` ejecuta el ejemplo de cada herramienta en los dos idiomas.
    - `tests/e2e/phase2.spec.ts` recorre todas en el navegador con la CSP de producción y prueba el uso sin conexión. `tests/e2e/phase3.spec.ts` cubre PDF con fotos, cifrado, flujos y diagramas.
    - `tests/e2e/toolix.spec.ts` cubre la portada (animación, menú, teclado y celular), el editor de PDF y las herramientas de audio. `tests/unit/catalog.spec.ts` exige que cada herramienta tenga su lista de funciones, ícono y categoría.
+   - `src/core/pdf/pdf.spec.ts` y `src/core/office/office.spec.ts` convierten documentos y leen el resultado con otro lector. `tests/e2e/conversions.spec.ts` usa las nueve conversiones en el navegador con la CSP de producción, incluidos PDF escaneados, dañados y con contraseña, y la cancelación.
 
 ---
 

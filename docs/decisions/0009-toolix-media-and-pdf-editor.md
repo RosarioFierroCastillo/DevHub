@@ -29,4 +29,4 @@
 - El texto agregado a un PDF usa Helvetica: admite español, pero no emojis ni alfabetos no latinos. Se cambian por `?` con un aviso.
 - «Tapar» no borra el contenido original.
 - No se incluyen los mapas de caracteres para PDF antiguos en chino, japonés o coreano sin fuentes incrustadas.
-- La copia sin conexión crece cerca de 4 MB.
+- La copia sin conexión de toda la aplicación pesa unos 11 MB sin comprimir (medido con las herramientas del ADR 0010 incluidas).

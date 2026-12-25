@@ -9,7 +9,7 @@ Aplicación web modular, determinista y autocontenida para resolver en segundos 
 ## Principios Arquitectónicos
 
 - **Cero IA en ejecución:** Todas las herramientas operan mediante algoritmos deterministas, autómatas, parsers estrictos, plantillas parametrizadas y bibliotecas convencionales auditadas (con excepción explícita de CSPRNG del sistema para secretos y UUID v4).
-- **Privacidad Local-First:** Las 88 herramientas actuales procesan íntegramente en el navegador (`execution: 'local'`). Ningún texto, archivo, consulta SQL, log o contraseña se transmite al servidor ni se almacena en `localStorage` o PostgreSQL.
+- **Privacidad Local-First:** Las 97 herramientas actuales procesan íntegramente en el navegador (`execution: 'local'`). Ningún texto, archivo, consulta SQL, log o contraseña se transmite al servidor ni se almacena en `localStorage` o PostgreSQL.
 - **Identidad Comercial 100% Configurable (White-Label):** Nombre, eslogan, logotipos, enlaces legales, idiomas y paletas claro/oscuro se cargan en tiempo de ejecución desde `apps/web/public/config/brand.json` validado con esquema y contraste WCAG 2.1 AA. En Docker se monta como volumen de solo lectura (`:ro`) para cambiar marca sin recompilar.
 - **Uso sin conexión:** Después de la primera visita, las herramientas funcionan sin internet y la página se puede instalar como aplicación (`F2-27`).
 - **Persistencia Mínima en PostgreSQL:** El backend ASP.NET Core 8.0 LTS (`/api/v1`) y PostgreSQL 16 almacenan únicamente metadatos operativos no sensibles (`app_settings` y `tool_metadata`) y exponen sondas `/health/live` y `/health/ready`.
@@ -54,7 +54,7 @@ Aplicación web modular, determinista y autocontenida para resolver en segundos 
 | `F1-20` | Reparador de CSV | `/herramientas/reparador-csv` | Listas, Tablas y CSV |
 
 
-## Catálogo de Fase 2 (52 utilerías locales)
+## Catálogo de Fase 2 (61 utilerías locales)
 
 | ID | Herramienta | Ruta directa | Categoría |
 |---|---|---|---|
@@ -110,8 +110,17 @@ Aplicación web modular, determinista y autocontenida para resolver en segundos 
 | `F2-28` | Editar PDF | `/herramientas/editar-pdf` | PDF |
 | `F2-29` | Extraer audio de un video | `/herramientas/extraer-audio` | Audio |
 | `F2-30` | Unir audios | `/herramientas/unir-audios` | Audio |
+| `F2-31A` | PDF a Word | `/herramientas/pdf-a-word` | PDF |
+| `F2-31B` | PDF a Excel | `/herramientas/pdf-a-excel` | PDF |
+| `F2-31C` | PDF a PowerPoint | `/herramientas/pdf-a-powerpoint` | PDF |
+| `F2-31D` | PDF a imágenes | `/herramientas/pdf-a-imagenes` | PDF |
+| `F2-31E` | PDF a texto | `/herramientas/pdf-a-texto` | PDF |
+| `F2-32A` | Word a PDF | `/herramientas/word-a-pdf` | PDF |
+| `F2-32B` | Excel a PDF | `/herramientas/excel-a-pdf` | PDF |
+| `F2-32C` | PowerPoint a PDF | `/herramientas/powerpoint-a-pdf` | PDF |
+| `F2-32D` | Texto, Markdown o HTML a PDF | `/herramientas/texto-a-pdf` | PDF |
 
-> `F2-28` a `F2-30` no están en la especificación original. Se agregaron a petición de `Gus05Aguilar` ([ADR 0009](docs/decisions/0009-toolix-media-and-pdf-editor.md)).
+> `F2-28` a `F2-32` no están en la especificación original. Se agregaron a petición de `Gus05Aguilar` ([ADR 0009](docs/decisions/0009-toolix-media-and-pdf-editor.md) y [ADR 0010](docs/decisions/0010-document-conversions.md)).
 
 ## Catálogo de Fase 3 (16 utilerías locales)
 

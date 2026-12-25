@@ -1,6 +1,6 @@
 # Registro de Progreso y Evidencia — Plataforma de Utilerías TI
 
-**Fases activas en la web:** 1, 2 y 3 (88 herramientas locales).  
+**Fases activas en la web:** 1, 2 y 3 (97 herramientas locales).  
 **Construidas y apagadas:** `F3-01` a `F3-04` (herramientas de red en servidor). Falta ensayar su aislamiento en Docker.  
 **Autorización:** el 2026-12-24, `Gus05Aguilar` informó que el responsable y él autorizaron completar los pendientes. Falta que el responsable actualice la fase activa en `AGENTS.md`.  
 **IA en producción:** Prohibida y verificada como ausente (`0` dependencias / `0` endpoints de IA).
@@ -143,6 +143,15 @@ La especificación (8.1) también exige aislamiento de red, y eso solo se puede 
 | `F2-28` | Editar PDF | `/herramientas/editar-pdf` | `f2-28-pdf-editor/` | Completado (agregada) |
 | `F2-29` | Extraer audio de un video | `/herramientas/extraer-audio` | `f2-29-audio-extract/`, `core/media/` | Completado (agregada) |
 | `F2-30` | Unir audios | `/herramientas/unir-audios` | `f2-30-audio-merge/`, `core/media/` | Completado (agregada) |
+| `F2-31A` | PDF a Word | `/herramientas/pdf-a-word` | `f2-31-pdf-to-office/`, `core/pdf/` | Completado (agregada) |
+| `F2-31B` | PDF a Excel | `/herramientas/pdf-a-excel` | `f2-31-pdf-to-office/`, `core/pdf/` | Completado (agregada) |
+| `F2-31C` | PDF a PowerPoint | `/herramientas/pdf-a-powerpoint` | `f2-31-pdf-to-office/`, `core/pdf/` | Completado (agregada) |
+| `F2-31D` | PDF a imágenes | `/herramientas/pdf-a-imagenes` | `f2-31-pdf-to-office/`, `core/pdf/` | Completado (agregada) |
+| `F2-31E` | PDF a texto | `/herramientas/pdf-a-texto` | `f2-31-pdf-to-office/`, `core/pdf/` | Completado (agregada) |
+| `F2-32A` | Word a PDF | `/herramientas/word-a-pdf` | `f2-32-office-to-pdf/`, `core/office/` | Completado (agregada) |
+| `F2-32B` | Excel a PDF | `/herramientas/excel-a-pdf` | `f2-32-office-to-pdf/`, `core/office/` | Completado (agregada) |
+| `F2-32C` | PowerPoint a PDF | `/herramientas/powerpoint-a-pdf` | `f2-32-office-to-pdf/`, `core/office/` | Completado (agregada) |
+| `F2-32D` | Texto, Markdown o HTML a PDF | `/herramientas/texto-a-pdf` | `f2-32-office-to-pdf/`, `core/office/` | Completado (agregada) |
 
 ### 3.6 Matriz de Fase 3
 
@@ -185,6 +194,22 @@ Cambios pedidos por `Gus05Aguilar`, fuera de la especificación original. Detall
 | `npm audit` | Los mismos 2 avisos altos en `jsdom` (solo desarrollo) |
 
 **No probado:** Chrome, Firefox, Safari y celulares reales; lectores de pantalla; imágenes JBIG2 dentro de un PDF; disponibilidad legal del nombre Toolix.
+
+### 3.8 Conversiones de PDF y Office (rama `toolix`, 2026-12-24)
+
+Nueve herramientas pedidas por `Gus05Aguilar`, fuera de la especificación original. Detalle y límites en el [ADR 0010](decisions/0010-document-conversions.md).
+
+| Revisión (Windows 11, Node 26, Microsoft Edge) | Resultado |
+|---|---|
+| `npm run lint`, `npm run typecheck`, `npm run build` | Sin errores |
+| `npm run test:run` | `69` archivos, `555` pruebas aprobadas |
+| `npm run test:e2e` (con `PW_CHANNEL=msedge`) | `45/45` aprobadas |
+| PDF a Word, Excel y PowerPoint | Los archivos se abrieron en Word, Excel y PowerPoint reales sin avisos de reparación. Se comparó a la vista con el original: factura, informe, artículo a dos columnas, reporte de ventas y presentación |
+| Word a PDF | Un informe de 7 páginas y un contrato con elementos flotantes dieron el mismo número de páginas que Word |
+
+**Diferencias vistas:** el reporte de ventas pasa de 7 a 8 páginas en Word, y el artículo, de 1 a 2.
+
+**No probado:** Chrome, Firefox, Safari y celulares reales; archivos creados con LibreOffice o Google Docs; PDF escaneados con texto reconocido por otro programa.
 
 ---
 
