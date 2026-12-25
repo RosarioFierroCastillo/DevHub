@@ -59,6 +59,8 @@ export interface ToolOutput {
   stats?: Array<readonly [label: string, value: string]>;
   tables?: OutputTable[];
   files?: OutputFile[];
+  /** PDFs to show when `files` holds them packed together */
+  pdfs?: OutputFile[];
   tree?: TreeNode;
   /** Rendered only inside a script-less sandboxed iframe */
   html?: string;

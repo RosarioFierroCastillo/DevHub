@@ -1,7 +1,7 @@
 import type { Component } from 'vue';
 import { Merge, Minimize2, Pencil, Scissors } from '@lucide/vue';
 
-export type FileKind = 'pdf' | 'word' | 'excel' | 'powerpoint' | 'image' | 'text';
+export type FileKind = 'pdf' | 'word' | 'excel' | 'powerpoint' | 'image' | 'text' | 'code';
 export interface FileArt {
   /** One file, or the original followed by what it becomes */
   files: [FileKind] | [FileKind, FileKind];
@@ -11,10 +11,12 @@ export interface FileArt {
 
 /** Tools about well-known kinds of file show the file itself instead of a line icon */
 export const FILE_ART: Record<string, FileArt> = {
+  'F1-11': { files: ['code'] },
   'F2-09A': { files: ['excel'] },
   'F2-09B': { files: ['excel'] },
   'F2-18A': { files: ['pdf'], action: Merge },
   'F2-18B': { files: ['pdf'], action: Scissors },
+  'F2-18C': { files: ['image', 'pdf'] },
   'F2-28': { files: ['pdf'], action: Pencil },
   'F2-31A': { files: ['pdf', 'word'] },
   'F2-31B': { files: ['pdf', 'excel'] },
@@ -25,5 +27,7 @@ export const FILE_ART: Record<string, FileArt> = {
   'F2-32B': { files: ['excel', 'pdf'] },
   'F2-32C': { files: ['powerpoint', 'pdf'] },
   'F2-32D': { files: ['text', 'pdf'] },
+  'F2-33A': { files: ['pdf', 'code'] },
+  'F2-33B': { files: ['code', 'pdf'] },
   'F3-06': { files: ['pdf'], action: Minimize2 },
 };

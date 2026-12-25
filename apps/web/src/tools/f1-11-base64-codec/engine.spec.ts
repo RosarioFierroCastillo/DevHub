@@ -1,3 +1,4 @@
+import { samplePng } from '@/core/files/binary';
 import { describe, expect, it } from 'vitest';
 import { LIMITS } from '@/core/limits';
 import {
@@ -221,5 +222,22 @@ describe('F1-11 Base64 Encoder & Decoder Engine', () => {
     if (!fileTooLarge.ok) {
       expect(fileTooLarge.code).toBe('FILE_TOO_LARGE');
     }
+  });
+
+  it('writes a data: URI with the type of the content, and reads it back', () => {
+    const png = samplePng(8, 8);
+    const encoded = executeBase64({ kind: 'bytes', bytes: png, fileName: 'a.dat', mimeType: '' }, { direction: 'encode', dataUri: true, padding: false, lineWrap76: true });
+    if (!encoded.ok) throw new Error(encoded.message);
+    expect(encoded.data.textOutput).toMatch(/^data:image\/png;base64,[A-Za-z0-9+/]+=*$/);
+    const decoded = executeBase64(encoded.data.textOutput!, { direction: 'decode', decodeTarget: 'auto' });
+    expect(decoded).toMatchObject({ data: { isFile: true, suggestedFileName: 'decoded.png', suggestedMimeType: 'image/png' } });
+    expect(decoded.ok && [...decoded.data.bytes]).toEqual([...png]);
+  });
+
+  it('decides between text and file by the content, but respects a chosen name', () => {
+    const auto = { direction: 'decode', decodeTarget: 'auto' } as const;
+    expect(executeBase64('SG9sYSBtdW5kbw==', auto)).toMatchObject({ data: { isFile: false, textOutput: 'Hola mundo' } });
+    expect(executeBase64('/////w==', auto)).toMatchObject({ data: { isFile: true, suggestedFileName: 'decoded.bin' } });
+    expect(executeBase64('JVBERi0xLjcK', { ...auto, outputFileName: 'recibo.pdf' })).toMatchObject({ data: { isFile: true, suggestedFileName: 'recibo.pdf', suggestedMimeType: 'application/pdf' } });
   });
 });

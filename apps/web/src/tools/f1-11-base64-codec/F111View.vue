@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, defineAsyncComponent, onBeforeUnmount, ref, watch } from 'vue';
+import FileDrop from '@/components/tool/FileDrop.vue';
 import ToolWorkspace from '@/components/tool/ToolWorkspace.vue';
 import CodeEditorPanel from '@/components/tool/CodeEditorPanel.vue';
 import { formatBytes, LIMITS } from '@/core/limits';
 import { downloadBlob, sanitizeFileName } from '@/core/security';
 import { useI18n } from '@/i18n/useI18n';
-import { ArrowLeftRight, Download, FileArchive, Play, Upload, X } from '@lucide/vue';
+import { ArrowLeftRight, Download, FileArchive, Play, X } from '@lucide/vue';
 import { f111Manifest } from './manifest';
 import {
   DEFAULT_BASE64_OPTIONS,
@@ -18,28 +19,53 @@ import {
 } from './engine';
 import { F111_SAMPLE_ENCODED, F111_SAMPLE_UTF8_TEXT } from './samples';
 
+const PdfViewer = defineAsyncComponent(() => import('@/components/pdf/PdfViewer.vue'));
+/** Longer texts freeze the page when they are drawn */
+const MAX_TEXT_SHOWN = 200_000;
+
 const { t } = useI18n();
 
 const direction = ref<Base64Direction>(DEFAULT_BASE64_OPTIONS.direction);
 const variant = ref<Base64Variant>(DEFAULT_BASE64_OPTIONS.variant);
 const padding = ref<boolean>(DEFAULT_BASE64_OPTIONS.padding);
 const lineWrap76 = ref<boolean>(DEFAULT_BASE64_OPTIONS.lineWrap76);
-const decodeTarget = ref<Base64DecodeTarget>(DEFAULT_BASE64_OPTIONS.decodeTarget);
-const outputFileName = ref<string>(DEFAULT_BASE64_OPTIONS.outputFileName);
-const outputMimeType = ref<string>(DEFAULT_BASE64_OPTIONS.outputMimeType);
+const decodeTarget = ref<Base64DecodeTarget>('auto');
+const dataUri = ref<boolean>(DEFAULT_BASE64_OPTIONS.dataUri);
+/** Filled from the content, until the person writes something else */
+const outputFileName = ref<string>('');
+const outputMimeType = ref<string>('');
+const nameEdited = ref(false);
+const mimeEdited = ref(false);
 
 const inputText = ref<string>('');
 const loadedBinaryFile = ref<{ name: string; mimeType: string; bytes: Uint8Array } | null>(null);
-
-const binaryUploadRef = ref<HTMLInputElement | null>(null);
-const base64UploadRef = ref<HTMLInputElement | null>(null);
 
 const lastOutput = ref<Base64CodecOutput | null>(null);
 const fallbackBinaryBytes = ref<{ bytes: Uint8Array; hexPreview: string } | null>(null);
 const warnings = ref<string[]>([]);
 const errorMessage = ref<string | null>(null);
 
-const displayedOutputText = computed(() => lastOutput.value?.textOutput ?? '');
+const recovered = computed(() => (lastOutput.value?.isFile ? lastOutput.value : null));
+const outputText = computed(() => (recovered.value ? '' : (lastOutput.value?.textOutput ?? '')));
+const displayedOutputText = computed(() => outputText.value.slice(0, MAX_TEXT_SHOWN));
+const recoveredPdf = computed(() =>
+  recovered.value?.suggestedMimeType === 'application/pdf'
+    ? [{ name: recovered.value.suggestedFileName, bytes: recovered.value.bytes, mime: 'application/pdf' }]
+    : []
+);
+
+const imageUrl = ref<string | null>(null);
+function dropImage(): void {
+  if (imageUrl.value) URL.revokeObjectURL(imageUrl.value);
+  imageUrl.value = null;
+}
+watch(recovered, (r) => {
+  dropImage();
+  if (r && /^image\/(png|jpeg|webp|gif|bmp|avif|x-icon)$/.test(r.suggestedMimeType)) {
+    imageUrl.value = URL.createObjectURL(new Blob([new Uint8Array(r.bytes)], { type: r.suggestedMimeType }));
+  }
+});
+onBeforeUnmount(dropImage);
 
 const workspaceDownloadName = computed(
   () => lastOutput.value?.suggestedFileName ?? 'base64-output.txt'
@@ -53,7 +79,7 @@ function clearLoadedFile(): void {
   loadedBinaryFile.value = null;
 }
 
-function runCodec(): void {
+function runCodec(canSwitch = true): void {
   fallbackBinaryBytes.value = null;
 
   const payload =
@@ -75,12 +101,15 @@ function runCodec(): void {
     padding: padding.value,
     lineWrap76: lineWrap76.value,
     decodeTarget: decodeTarget.value,
-    outputFileName: outputFileName.value,
-    outputMimeType: outputMimeType.value,
+    dataUri: dataUri.value,
+    outputFileName: nameEdited.value ? outputFileName.value : '',
+    outputMimeType: mimeEdited.value ? outputMimeType.value : '',
   });
 
   if (res.ok) {
     lastOutput.value = res.data;
+    if (!nameEdited.value) outputFileName.value = res.data.suggestedFileName;
+    if (!mimeEdited.value) outputMimeType.value = res.data.suggestedMimeType;
     warnings.value = res.warnings;
     errorMessage.value = null;
     return;
@@ -103,6 +132,11 @@ function runCodec(): void {
       maxBytes: formatBytes(details.maxBytes ?? LIMITS.MAX_FILE_BYTES),
     });
   } else if (res.code === 'INVALID_BASE64_CHAR') {
+    if (details.hintVariant && canSwitch) {
+      // The code itself tells which variant it is
+      variant.value = details.hintVariant;
+      return runCodec(false);
+    }
     if (details.hintVariant) {
       errorMessage.value = t('f111.err.invalidCharHint', {
         char: details.character ?? '?',
@@ -152,6 +186,8 @@ function handleClear(): void {
   fallbackBinaryBytes.value = null;
   warnings.value = [];
   errorMessage.value = null;
+  outputFileName.value = outputMimeType.value = '';
+  nameEdited.value = mimeEdited.value = false;
 }
 
 function handleSwapDirection(): void {
@@ -164,12 +200,7 @@ function handleSwapDirection(): void {
   }
 }
 
-async function handleBinaryFileChange(event: Event): Promise<void> {
-  const target = event.target as HTMLInputElement;
-  const file = target.files?.[0];
-  target.value = '';
-  if (!file) return;
-
+async function encodeFile(file: File): Promise<void> {
   if (file.size > LIMITS.MAX_FILE_BYTES) {
     lastOutput.value = null;
     warnings.value = [];
@@ -190,14 +221,9 @@ async function handleBinaryFileChange(event: Event): Promise<void> {
   runCodec();
 }
 
-async function handleBase64FileChange(event: Event): Promise<void> {
-  const target = event.target as HTMLInputElement;
-  const file = target.files?.[0];
-  target.value = '';
-  if (!file) return;
-
+async function decodeFile(file: File): Promise<void> {
   const maxAllowed =
-    decodeTarget.value === 'binary'
+    decodeTarget.value !== 'utf8'
       ? Math.ceil(LIMITS.MAX_FILE_BYTES / 3) * 4 + 1024 * 1024
       : LIMITS.MAX_TEXT_BYTES;
 
@@ -232,7 +258,7 @@ function handleDownloadBinary(bytes: Uint8Array): void {
 <template>
   <ToolWorkspace
     :manifest="f111Manifest"
-    :output-text="displayedOutputText"
+    :output-text="outputText"
     :download-file-name="workspaceDownloadName"
     :download-mime-type="workspaceDownloadMime"
     :warnings="warnings"
@@ -285,6 +311,7 @@ function handleDownloadBinary(bytes: Uint8Array): void {
             data-testid="f111-select-decode-target"
             class="input-control text-xs"
           >
+            <option value="auto">{{ t('f111.decodeTarget.auto') }}</option>
             <option value="utf8">{{ t('f111.decodeTarget.utf8') }}</option>
             <option value="binary">{{ t('f111.decodeTarget.binary') }}</option>
           </select>
@@ -303,20 +330,34 @@ function handleDownloadBinary(bytes: Uint8Array): void {
 
           <label
             class="inline-flex items-center gap-2 text-xs font-medium text-text cursor-pointer"
-            :class="{ 'opacity-50': variant === 'url-safe' }"
+            :class="{ 'opacity-50': variant === 'url-safe' || dataUri }"
           >
             <input
               v-model="lineWrap76"
               type="checkbox"
-              :disabled="variant === 'url-safe'"
+              :disabled="variant === 'url-safe' || dataUri"
               data-testid="f111-checkbox-wrap76"
               class="rounded-brand border-border text-primary focus:ring-primary"
             />
             <span>{{ t('f111.lineWrapLabel') }}</span>
           </label>
+
+          <label
+            class="inline-flex items-center gap-2 text-xs font-medium text-text cursor-pointer"
+            :class="{ 'opacity-50': variant === 'url-safe' }"
+          >
+            <input
+              v-model="dataUri"
+              type="checkbox"
+              :disabled="variant === 'url-safe'"
+              data-testid="f111-checkbox-data-uri"
+              class="rounded-brand border-border text-primary focus:ring-primary"
+            />
+            <span>{{ t('f111.dataUriLabel') }}</span>
+          </label>
         </div>
 
-        <template v-if="direction === 'decode' && (decodeTarget === 'binary' || fallbackBinaryBytes)">
+        <template v-if="direction === 'decode' && (decodeTarget === 'binary' || recovered || fallbackBinaryBytes)">
           <div class="space-y-1">
             <label for="f111-out-filename" class="block text-xs font-medium text-text">
               {{ t('f111.outputFileNameLabel') }}
@@ -327,6 +368,7 @@ function handleDownloadBinary(bytes: Uint8Array): void {
               type="text"
               data-testid="f111-input-filename"
               class="input-control text-xs font-mono"
+              @input="nameEdited = true"
             />
           </div>
 
@@ -340,6 +382,7 @@ function handleDownloadBinary(bytes: Uint8Array): void {
               type="text"
               data-testid="f111-input-mime"
               class="input-control text-xs font-mono"
+              @input="mimeEdited = true"
             />
           </div>
         </template>
@@ -347,41 +390,6 @@ function handleDownloadBinary(bytes: Uint8Array): void {
 
       <div class="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-border">
         <div class="flex flex-wrap items-center gap-2">
-          <input
-            ref="binaryUploadRef"
-            type="file"
-            class="hidden"
-            @change="handleBinaryFileChange"
-          />
-          <button
-            v-if="direction === 'encode'"
-            type="button"
-            class="btn-secondary text-xs"
-            data-testid="f111-btn-upload-binary"
-            @click="binaryUploadRef?.click()"
-          >
-            <Upload class="w-4 h-4" aria-hidden="true" />
-            <span>{{ t('f111.uploadBinaryBtn') }}</span>
-          </button>
-
-          <input
-            ref="base64UploadRef"
-            type="file"
-            accept=".b64,.txt,text/plain"
-            class="hidden"
-            @change="handleBase64FileChange"
-          />
-          <button
-            v-if="direction === 'decode'"
-            type="button"
-            class="btn-secondary text-xs"
-            data-testid="f111-btn-upload-b64"
-            @click="base64UploadRef?.click()"
-          >
-            <Upload class="w-4 h-4" aria-hidden="true" />
-            <span>{{ t('f111.uploadBase64Btn') }}</span>
-          </button>
-
           <button
             type="button"
             class="btn-secondary text-xs"
@@ -397,7 +405,7 @@ function handleDownloadBinary(bytes: Uint8Array): void {
           type="button"
           class="btn-primary text-xs"
           data-testid="f111-btn-execute"
-          @click="runCodec"
+          @click="runCodec()"
         >
           <Play class="w-4 h-4" aria-hidden="true" />
           <span>{{ t('tool.execute') }}</span>
@@ -434,6 +442,17 @@ function handleDownloadBinary(bytes: Uint8Array): void {
             {{ direction === 'encode' ? t('f111.inputEncodeLabel') : t('f111.inputDecodeLabel') }}
           </h2>
         </div>
+
+        <FileDrop
+          v-if="!loadedBinaryFile || direction === 'decode'"
+          :key="direction"
+          compact
+          :title="direction === 'encode' ? t('f111.dropBinary') : t('f111.dropBase64')"
+          :hint="direction === 'encode' ? t('f111.dropBinaryHint') : t('f111.dropBase64Hint')"
+          :accept="direction === 'encode' ? '' : '.b64,.base64,.txt,text/plain'"
+          test-id="f111-file"
+          @files="direction === 'encode' ? encodeFile($event[0]!) : decodeFile($event[0]!)"
+        />
 
         <div
           v-if="direction === 'encode' && loadedBinaryFile"
@@ -489,7 +508,7 @@ function handleDownloadBinary(bytes: Uint8Array): void {
         </div>
 
         <div
-          v-if="lastOutput && lastOutput.direction === 'decode' && decodeTarget === 'binary'"
+          v-if="recovered"
           data-testid="f111-binary-output-card"
           class="p-4 rounded-brand border border-border bg-background space-y-3"
         >
@@ -498,18 +517,26 @@ function handleDownloadBinary(bytes: Uint8Array): void {
             <p class="text-xs text-muted">
               {{
                 t('f111.binarySummaryStats', {
-                  size: formatBytes(lastOutput.outputByteLength),
-                  bytes: lastOutput.outputByteLength,
-                  utf8: lastOutput.isUtf8Valid ? t('f111.yes') : t('f111.no'),
+                  size: formatBytes(recovered.outputByteLength),
+                  bytes: recovered.outputByteLength,
+                  utf8: recovered.isUtf8Valid ? t('f111.yes') : t('f111.no'),
                 })
               }}
             </p>
           </div>
 
-          <div class="space-y-1">
+          <img
+            v-if="imageUrl"
+            :src="imageUrl"
+            :alt="t('f111.previewAlt', { name: outputFileName })"
+            class="max-w-full max-h-[70vh] mx-auto rounded-brand border border-border object-contain"
+            data-testid="f111-image"
+          />
+
+          <div v-else-if="recoveredPdf.length === 0" class="space-y-1">
             <p class="text-xs font-medium text-text">{{ t('f111.hexPreviewLabel') }}</p>
             <p class="text-xs font-mono text-muted p-2.5 rounded-brand bg-surface border border-border break-all">
-              {{ lastOutput.hexPreview }}
+              {{ recovered.hexPreview }}
             </p>
           </div>
 
@@ -517,15 +544,15 @@ function handleDownloadBinary(bytes: Uint8Array): void {
             type="button"
             class="btn-primary text-xs"
             data-testid="f111-btn-download-binary"
-            @click="handleDownloadBinary(lastOutput.bytes)"
+            @click="handleDownloadBinary(recovered.bytes)"
           >
             <Download class="w-4 h-4" aria-hidden="true" />
-            <span>{{ t('f111.downloadBinaryBtn', { name: lastOutput.suggestedFileName }) }}</span>
+            <span>{{ t('f111.downloadBinaryBtn', { name: outputFileName }) }}</span>
           </button>
         </div>
 
         <CodeEditorPanel
-          v-if="!(lastOutput && lastOutput.direction === 'decode' && decodeTarget === 'binary')"
+          v-else
           :model-value="displayedOutputText"
           language="plaintext"
           :enable-monaco-toggle="false"
@@ -538,6 +565,7 @@ function handleDownloadBinary(bytes: Uint8Array): void {
           test-id="f111-output-textarea"
         />
 
+        <p v-if="outputText.length > MAX_TEXT_SHOWN" class="text-xs text-muted">{{ t('f111.clipped') }}</p>
         <p v-if="lastOutput" data-testid="f111-stats" class="text-xs text-muted font-mono">
           {{
             t('f111.statsLine', {
@@ -549,5 +577,7 @@ function handleDownloadBinary(bytes: Uint8Array): void {
         </p>
       </section>
     </div>
+
+    <PdfViewer v-if="recoveredPdf.length > 0" :files="recoveredPdf" :download="false" />
   </ToolWorkspace>
 </template>

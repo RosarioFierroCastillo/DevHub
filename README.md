@@ -119,8 +119,10 @@ Aplicación web modular, determinista y autocontenida para resolver en segundos 
 | `F2-32B` | Excel a PDF | `/herramientas/excel-a-pdf` | PDF |
 | `F2-32C` | PowerPoint a PDF | `/herramientas/powerpoint-a-pdf` | PDF |
 | `F2-32D` | Texto, Markdown o HTML a PDF | `/herramientas/texto-a-pdf` | PDF |
+| `F2-33A` | PDF a Base64 | `/herramientas/pdf-a-base64` | PDF |
+| `F2-33B` | Base64 a PDF | `/herramientas/base64-a-pdf` | PDF |
 
-> `F2-28` a `F2-32` no están en la especificación original. Se agregaron a petición de `Gus05Aguilar` ([ADR 0009](docs/decisions/0009-toolix-media-and-pdf-editor.md) y [ADR 0010](docs/decisions/0010-document-conversions.md)).
+> `F2-28` a `F2-33` no están en la especificación original. Se agregaron a petición de `Gus05Aguilar` ([ADR 0009](docs/decisions/0009-toolix-media-and-pdf-editor.md), [ADR 0010](docs/decisions/0010-document-conversions.md) y [ADR 0011](docs/decisions/0011-pdf-viewer-and-phones.md)).
 
 ## Catálogo de Fase 3 (16 utilerías locales)
 

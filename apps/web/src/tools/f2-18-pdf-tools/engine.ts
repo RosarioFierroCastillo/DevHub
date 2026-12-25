@@ -78,7 +78,7 @@ export function parsePageRanges(text: string, total: number, tr: Tr = ES): ToolR
 
 export type SplitMode = 'extract' | 'ranges' | 'each';
 
-export async function splitPdf(file: InputFile | undefined, mode: SplitMode, ranges: string, signal?: AbortSignal, tr: Tr = ES): Promise<ToolResult<{ file: OutputFile; documents: number }>> {
+export async function splitPdf(file: InputFile | undefined, mode: SplitMode, ranges: string, signal?: AbortSignal, tr: Tr = ES): Promise<ToolResult<{ file: OutputFile; pdfs: OutputFile[]; documents: number }>> {
   if (!file) return fail('COUNT', tr('Agrega un PDF.', 'Add a PDF.'));
   const src = await loadPdf(file, tr);
   if (!src.ok) return src;
@@ -100,9 +100,9 @@ export async function splitPdf(file: InputFile | undefined, mode: SplitMode, ran
     outputs.push(await pdfFile(doc, groups.length === 1 ? `${base}-paginas.pdf` : `${base}-${String(i + 1).padStart(digits, '0')}.pdf`));
   }
   const warnings = pdfWarnings(src.data, file.name, tr);
-  if (outputs.length === 1) return ok({ file: outputs[0]!, documents: 1 }, warnings);
+  if (outputs.length === 1) return ok({ file: outputs[0]!, pdfs: outputs, documents: 1 }, warnings);
   const zip = zipSync(Object.fromEntries(outputs.map((o) => [o.name, o.bytes])), { level: 0 });
-  return ok({ file: { name: `${base}-dividido.zip`, bytes: zip, mime: 'application/zip' }, documents: outputs.length }, warnings);
+  return ok({ file: { name: `${base}-dividido.zip`, bytes: zip, mime: 'application/zip' }, pdfs: outputs, documents: outputs.length }, warnings);
 }
 
 export type PageSize = 'image' | 'letter' | 'a4';

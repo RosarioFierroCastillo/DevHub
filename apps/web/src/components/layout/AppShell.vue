@@ -9,6 +9,8 @@ import { useAppStore } from '@/stores/appStore';
 import { applyUpdate, offlineState } from '@/pwa/client';
 import FileIcon from '@/components/catalog/FileIcon.vue';
 import { CATEGORY_ICONS } from '@/components/catalog/icons';
+import { FILE_ART } from '@/components/catalog/fileIcons';
+import { findToolBySlug } from '@/tools/registry';
 import CommandPaletteModal from '@/components/layout/CommandPaletteModal.vue';
 import {
   Menu,
@@ -32,7 +34,14 @@ const logoFailed = ref(false);
 /** The home page has its own category menu, so the side menu only appears elsewhere */
 const isHome = computed(() => route.path === '/');
 
+/** Tools that show a PDF use the whole width of large screens, so that it is seen larger */
+const width = computed(() => {
+  const id = typeof route.params.slug === 'string' ? findToolBySlug(route.params.slug)?.manifest.id : undefined;
+  return id && FILE_ART[id]?.files.some((f) => f === 'pdf' || f === 'code') ? 'max-w-[110rem]' : 'max-w-7xl';
+});
+
 function handleGlobalKeyDown(e: KeyboardEvent): void {
+  if (e.key === 'Escape') mobileSidebarOpen.value = false;
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
     e.preventDefault();
     store.commandPaletteOpen = !store.commandPaletteOpen;
@@ -73,13 +82,14 @@ function navigateCategory(cat: ToolCategory | 'all'): void {
   <div class="min-h-screen flex flex-col bg-background text-text">
     <!-- Top Header -->
     <header class="sticky top-0 z-30 bg-surface border-b border-border">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div :class="width" class="mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
           <button
             v-if="!isHome"
             type="button"
-            class="lg:hidden p-2 rounded-brand border border-border text-muted hover:text-text"
+            class="lg:hidden p-2.5 rounded-brand border border-border text-muted hover:text-text"
             :aria-label="t('nav.toggleSidebar')"
+            :aria-expanded="mobileSidebarOpen"
             @click="mobileSidebarOpen = !mobileSidebarOpen"
           >
             <X v-if="mobileSidebarOpen" class="w-5 h-5" aria-hidden="true" />
@@ -139,14 +149,14 @@ function navigateCategory(cat: ToolCategory | 'all'): void {
             class="relative inline-flex items-center"
           >
             <Globe
-              class="w-4 h-4 text-muted absolute left-2.5 pointer-events-none"
+              class="hidden sm:block w-4 h-4 text-muted absolute left-2.5 pointer-events-none"
               aria-hidden="true"
             />
             <select
               :value="store.locale"
               :aria-label="t('nav.locale.label')"
               data-testid="locale-selector"
-              class="pl-8 pr-3 py-1.5 text-xs font-medium bg-surface border border-border rounded-brand text-text hover:border-primary cursor-pointer"
+              class="pl-2 sm:pl-8 pr-1 sm:pr-3 py-1.5 text-xs font-medium bg-surface border border-border rounded-brand text-text hover:border-primary cursor-pointer"
               @change="onLocaleChange"
             >
               <option
@@ -189,12 +199,14 @@ function navigateCategory(cat: ToolCategory | 'all'): void {
     </div>
 
     <!-- Body with collapsible category sidebar -->
-    <div class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex gap-6">
+    <div :class="width" class="flex-1 w-full mx-auto px-4 sm:px-6 py-6 flex gap-6">
+      <!-- Touching outside the menu closes it -->
+      <div v-if="!isHome && mobileSidebarOpen" class="veil fixed inset-0 top-16 z-10 lg:hidden" aria-hidden="true" @click="mobileSidebarOpen = false" />
       <aside
         v-if="!isHome"
         :class="
           mobileSidebarOpen
-            ? 'fixed inset-y-16 left-0 z-20 w-64 bg-surface border-r border-border p-4 overflow-y-auto lg:static lg:block lg:w-60 lg:bg-transparent lg:border-none lg:p-0'
+            ? 'fixed top-16 bottom-0 left-0 z-20 w-72 max-w-[85vw] bg-surface border-r border-border p-4 overflow-y-auto lg:static lg:block lg:w-60 lg:bg-transparent lg:border-none lg:p-0'
             : 'hidden lg:block lg:w-60 shrink-0'
         "
         :aria-label="t('nav.categories')"
@@ -253,7 +265,7 @@ function navigateCategory(cat: ToolCategory | 'all'): void {
           <RouterLink
             v-if="store.brandConfig.brand.privacyUrl?.startsWith('/')"
             :to="store.brandConfig.brand.privacyUrl"
-            class="hover:text-primary transition-colors"
+            class="inline-block py-2 hover:text-primary transition-colors"
           >
             {{ t('nav.privacy') }}
           </RouterLink>
@@ -262,7 +274,7 @@ function navigateCategory(cat: ToolCategory | 'all'): void {
             :href="store.brandConfig.brand.privacyUrl"
             target="_blank"
             rel="noopener noreferrer"
-            class="hover:text-primary transition-colors"
+            class="inline-block py-2 hover:text-primary transition-colors"
           >
             {{ t('nav.privacy') }}
           </a>
@@ -270,7 +282,7 @@ function navigateCategory(cat: ToolCategory | 'all'): void {
           <RouterLink
             v-if="store.brandConfig.brand.termsUrl?.startsWith('/')"
             :to="store.brandConfig.brand.termsUrl"
-            class="hover:text-primary transition-colors"
+            class="inline-block py-2 hover:text-primary transition-colors"
           >
             {{ t('nav.terms') }}
           </RouterLink>
@@ -279,7 +291,7 @@ function navigateCategory(cat: ToolCategory | 'all'): void {
             :href="store.brandConfig.brand.termsUrl"
             target="_blank"
             rel="noopener noreferrer"
-            class="hover:text-primary transition-colors"
+            class="inline-block py-2 hover:text-primary transition-colors"
           >
             {{ t('nav.terms') }}
           </a>
@@ -289,7 +301,7 @@ function navigateCategory(cat: ToolCategory | 'all'): void {
             :href="store.brandConfig.brand.contactUrl"
             target="_blank"
             rel="noopener noreferrer"
-            class="hover:text-primary transition-colors"
+            class="inline-block py-2 hover:text-primary transition-colors"
           >
             {{ t('nav.contact') }}
           </a>
@@ -302,6 +314,9 @@ function navigateCategory(cat: ToolCategory | 'all'): void {
 </template>
 
 <style scoped>
+.veil {
+  background: rgb(0 0 0 / 0.45);
+}
 .category-dot {
   display: grid;
   flex-shrink: 0;

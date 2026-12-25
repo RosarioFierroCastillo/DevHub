@@ -27,6 +27,7 @@
 | PDF en el editor (`F2-28`) | `100 MiB` | Validado en la vista |
 | Conversión de PDF (`F2-31`) | `25 MiB` por archivo; `500` páginas (`200` a imágenes o PowerPoint) | Validado en la vista y en el motor; se puede cancelar |
 | Conversión de Office (`F2-32`) | `25 MiB` por archivo; `200 MiB` descomprimido; `10,000` entradas ZIP; `400,000` celdas por hoja; `3,000` páginas de resultado | Validado al abrir el paquete y al dibujar |
+| PDF y Base64 (`F2-33`) | `25 MiB` por archivo o código | Validado en la vista y en el motor; se comprueba que el contenido sea un PDF |
 | Generación CSPRNG en lote (`F1-13`, `F1-14`) | `5,000` GUIDs / `500` contraseñas | Validado en motor local |
 
 ---

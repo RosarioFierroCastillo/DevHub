@@ -31,3 +31,4 @@
 - **Evidencia:** `eslint` y `vue-tsc` sin errores; `505/505` pruebas unitarias; `32/32` pruebas de navegador en Edge.
 - **Por atender:** revisar que el nombre esté disponible y la licencia LGPL de `lamejs` si el sitio se distribuye (ADR 0009).
 - **Conversiones:** `F2-31` (PDF a Word, Excel, PowerPoint, imágenes y texto) y `F2-32` (Word, Excel, PowerPoint y texto a PDF). `556/556` pruebas unitarias y `45/45` de navegador en Edge. Límites en el ADR 0010.
+- **Visor de PDF, Base64 y celular:** `F2-33` (PDF a Base64 y Base64 a PDF), visor grande en todas las herramientas que entregan un PDF y ajustes para celular. `569/569` pruebas unitarias y `61/61` de navegador en Edge. Falta probar en celulares reales (ADR 0011).

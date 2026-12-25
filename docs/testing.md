@@ -28,6 +28,7 @@
    - `tests/e2e/phase2.spec.ts` recorre todas en el navegador con la CSP de producción y prueba el uso sin conexión. `tests/e2e/phase3.spec.ts` cubre PDF con fotos, cifrado, flujos y diagramas.
    - `tests/e2e/toolix.spec.ts` cubre la portada (animación, menú, teclado y celular), el editor de PDF y las herramientas de audio. `tests/unit/catalog.spec.ts` exige que cada herramienta tenga su lista de funciones, ícono y categoría.
    - `src/core/pdf/pdf.spec.ts` y `src/core/office/office.spec.ts` convierten documentos y leen el resultado con otro lector. `tests/e2e/conversions.spec.ts` usa las nueve conversiones en el navegador con la CSP de producción, incluidos PDF escaneados, dañados y con contraseña, y la cancelación.
+   - `tests/e2e/pdf-viewer.spec.ts` comprueba que los PDF terminados se dibujen en grande antes de descargarlos, la ida y vuelta entre PDF y Base64, y el uso con tamaño y toque de celular.
 
 ---
 

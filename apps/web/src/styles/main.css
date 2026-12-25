@@ -24,6 +24,7 @@
   --file-powerpoint: #cf4a1f;
   --file-image: #7c3fb8;
   --file-text: #52606f;
+  --file-code: #0f766e;
   --file-sun: #f5b50b;
 }
 
@@ -122,5 +123,30 @@
   .btn-secondary:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+  }
+}
+
+/*
+ * Fingers need more room than a mouse. Fields use 16px letters because iPhones zoom the page
+ * into any field with smaller ones. `!important` wins over the size utilities of each view.
+ * What is drawn over a PDF page (`.page`) keeps the size of the paper.
+ */
+@media (pointer: coarse) {
+  :is(select, textarea, input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'])):not(.page *) {
+    font-size: 16px !important;
+  }
+
+  :is(button, select, .btn-primary, .btn-secondary, .input-control:not(textarea)):not(.page *) {
+    min-height: 2.5rem;
+  }
+
+  button:not(.page *) {
+    min-width: 2.5rem;
+  }
+
+  :is(input[type='checkbox'], input[type='radio']):not(.page *, .sr-only) {
+    flex-shrink: 0;
+    width: 1.25rem;
+    height: 1.25rem;
   }
 }

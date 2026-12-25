@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef } from 'vue';
-import { Download, Eraser, Info, MousePointer2, SquareCheck, TextCursorInput, Trash2, Type, ZoomIn, ZoomOut } from '@lucide/vue';
+import { Download, Eraser, Info, Maximize2, Minimize2, MousePointer2, SquareCheck, TextCursorInput, Trash2, Type, ZoomIn, ZoomOut } from '@lucide/vue';
+import { useExpanded } from '@/components/pdf/useExpanded';
 import FileDrop from '@/components/tool/FileDrop.vue';
 import ToolWorkspace from '@/components/tool/ToolWorkspace.vue';
 import { openPdfView, type PDFDocumentProxy } from '@/core/files/pdfjs';
@@ -39,6 +40,8 @@ const openWarnings = ref<string[]>([]);
 const saveWarnings = ref<string[]>([]);
 const saved = ref('');
 const board = ref<HTMLElement | null>(null);
+const editor = ref<HTMLElement | null>(null);
+const { expanded, toggle } = useExpanded();
 let nextId = 1;
 let request = 0;
 
@@ -60,6 +63,7 @@ const widgets = computed(() => pages.value.map((_, page) => fields.value.flatMap
 
 function clear(): void {
   request++;
+  expanded.value = false;
   void pdf.value?.loadingTask.destroy();
   pdf.value = null;
   file.value = null;
@@ -113,14 +117,25 @@ async function open(name: string, load: () => Promise<Uint8Array>): Promise<void
     pdf.value = doc;
     doc = null;
     await nextTick();
-    const room = (board.value?.clientWidth ?? 800) - 48;
-    scale.value = Math.max(0.3, Math.min(1.5, Math.floor((room / views[0]!.width) * 20) / 20));
+    fit();
   } catch {
     if (own === request) error.value = tr(`'${name}' está dañado o usa un formato no compatible.`, `'${name}' is damaged or uses an unsupported format.`);
   } finally {
     if (own === request) busy.value = false;
     void doc?.loadingTask.destroy();
   }
+}
+/** As large as the space allows */
+function fit(): void {
+  const room = (board.value?.clientWidth ?? 800) - (window.innerWidth < 640 ? 38 : 48);
+  scale.value = Math.max(0.3, Math.min(2.5, Math.floor((room / Math.max(1, ...pages.value.map((v) => v.width))) * 20) / 20));
+}
+async function expand(): Promise<void> {
+  toggle();
+  await nextTick();
+  fit();
+  await nextTick();
+  editor.value?.querySelector<HTMLElement>('[data-expand]')?.focus();
 }
 function choose(f: File): void {
   if (f.size > MAX_BYTES) {
@@ -189,6 +204,7 @@ function setValue(name: string, value: FieldValue | undefined): void {
   saved.value = '';
 }
 function onEscape(): void {
+  if (expanded.value && mode.value === 'select' && selectedId.value === null && (document.activeElement as HTMLElement | null)?.matches('button, a')) return void expand();
   (document.activeElement as HTMLElement | null)?.blur();
   selectedId.value = null;
   mode.value = 'select';
@@ -233,157 +249,171 @@ async function save(): Promise<void> {
       @files="choose($event[0]!)"
     />
 
-    <div v-else class="editor grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] items-start" @keydown.esc="onEscape">
-      <div class="min-w-0 space-y-4">
-        <div class="bar panel-card p-2 space-y-2">
-          <div class="flex flex-wrap items-center gap-1" role="toolbar" :aria-label="tr('Herramientas del editor', 'Editor tools')">
-            <button
-              v-for="m in modes"
-              :key="m.id"
-              type="button"
-              class="tool"
-              :class="mode === m.id ? 'bg-primary text-background' : 'text-text hover:bg-primary/10'"
-              :aria-pressed="mode === m.id"
-              :aria-label="m.label"
-              :title="m.label"
-              :data-testid="`f2-28-mode-${m.id}`"
-              @click="chooseMode(m.id, $event)"
-            >
-              <component :is="m.icon" class="w-4 h-4" aria-hidden="true" />
-              <span class="hidden sm:inline">{{ m.label }}</span>
-            </button>
-            <div class="ml-auto flex items-center">
-              <button type="button" class="tool text-text" :aria-label="tr('Alejar', 'Zoom out')" @click="zoom(-0.1)"><ZoomOut class="w-4 h-4" aria-hidden="true" /></button>
-              <span class="w-11 text-center text-xs font-semibold tabular-nums text-text">{{ Math.round(scale * 100) }}%</span>
-              <button type="button" class="tool text-text" :aria-label="tr('Acercar', 'Zoom in')" @click="zoom(0.1)"><ZoomIn class="w-4 h-4" aria-hidden="true" /></button>
+    <Teleport v-else to="body" :disabled="!expanded">
+      <div
+        ref="editor"
+        class="editor grid gap-4 lg:grid-cols-[minmax(0,1fr)_17rem] items-start text-text"
+        :class="expanded ? 'expanded fixed inset-0 z-50 overflow-y-auto bg-background p-2 sm:p-4' : ''"
+        :role="expanded ? 'dialog' : undefined"
+        :aria-modal="expanded || undefined"
+        :aria-label="tr('Editor de PDF', 'PDF editor')"
+        @keydown.esc="onEscape"
+      >
+        <div class="min-w-0 space-y-4">
+          <div class="bar panel-card p-2 space-y-2">
+            <div class="flex flex-wrap items-center gap-1" role="toolbar" :aria-label="tr('Herramientas del editor', 'Editor tools')">
+              <button
+                v-for="m in modes"
+                :key="m.id"
+                type="button"
+                class="tool"
+                :class="mode === m.id ? 'bg-primary text-background' : 'text-text hover:bg-primary/10'"
+                :aria-pressed="mode === m.id"
+                :aria-label="m.label"
+                :title="m.label"
+                :data-testid="`f2-28-mode-${m.id}`"
+                @click="chooseMode(m.id, $event)"
+              >
+                <component :is="m.icon" class="w-4 h-4" aria-hidden="true" />
+                <span class="hidden sm:inline">{{ m.label }}</span>
+              </button>
+              <div class="ml-auto flex items-center">
+                <button type="button" class="tool text-text" :aria-label="tr('Alejar', 'Zoom out')" @click="zoom(-0.1)"><ZoomOut class="w-4 h-4" aria-hidden="true" /></button>
+                <span class="w-11 text-center text-xs font-semibold tabular-nums text-text">{{ Math.round(scale * 100) }}%</span>
+                <button type="button" class="tool text-text" :aria-label="tr('Acercar', 'Zoom in')" @click="zoom(0.1)"><ZoomIn class="w-4 h-4" aria-hidden="true" /></button>
+                <button type="button" class="tool text-text" data-expand :aria-pressed="expanded" :aria-label="expanded ? tr('Reducir', 'Shrink') : tr('Ampliar', 'Enlarge')" data-testid="f2-28-expand" @click="expand">
+                  <component :is="expanded ? Minimize2 : Maximize2" class="w-4 h-4" aria-hidden="true" />
+                  <span class="hidden sm:inline">{{ expanded ? tr('Reducir', 'Shrink') : tr('Ampliar', 'Enlarge') }}</span>
+                </button>
+              </div>
             </div>
+            <p class="px-1 text-xs text-muted">{{ hint }}</p>
           </div>
-          <p class="px-1 text-xs text-muted">{{ hint }}</p>
-        </div>
 
-        <div ref="board" class="overflow-x-auto rounded-brand border border-border bg-border/40 py-4 pr-2 sm:pr-4">
-          <div class="flex flex-col gap-6 w-max mx-auto pl-7">
-            <PdfPage
-              v-for="(view, i) in pages"
-              :key="i"
-              :pdf="pdf"
-              :index="i"
-              :view="view"
-              :scale="scale"
-              :drawing="drawing"
-              :label="tr(`Página ${i + 1}`, `Page ${i + 1}`)"
-              @create="(r, clicked) => create(mode, i, r, clicked)"
-              @background="selectedId = null"
-            >
-              <PdfField
-                v-for="{ field, w, key } in widgets[i]"
-                :key="key"
-                on-page
-                :field="field"
-                :option="w.option"
-                :model-value="values[field.name]"
-                :style="{
-                  left: `${w.x * scale}px`,
-                  top: `${w.y * scale}px`,
-                  width: `${w.w * scale}px`,
-                  height: `${w.h * scale}px`,
-                  fontSize: `${Math.max(6, Math.min(w.h * 0.6, 12)) * scale}px`,
-                  pointerEvents: mode === 'select' ? 'auto' : 'none',
-                }"
-                @update:model-value="setValue(field.name, $event)"
-              />
-              <PdfItem
-                v-for="item in items.filter((it) => it.page === i)"
-                :key="item.id"
-                :item="item"
+          <div ref="board" class="overflow-x-auto rounded-brand border border-border bg-border/40 py-4 pr-2 sm:pr-4">
+            <div class="flex flex-col gap-6 w-max mx-auto pl-7">
+              <PdfPage
+                v-for="(view, i) in pages"
+                :key="i"
+                :pdf="pdf"
+                :index="i"
                 :view="view"
                 :scale="scale"
-                :selected="item.id === selectedId"
-                :style="{ pointerEvents: mode === 'select' ? 'auto' : 'none' }"
-                @select="select(item)"
-                @remove="remove(item.id)"
-                @change="change(item.id, $event)"
-              />
-            </PdfPage>
+                :drawing="drawing"
+                :label="tr(`Página ${i + 1}`, `Page ${i + 1}`)"
+                @create="(r, clicked) => create(mode, i, r, clicked)"
+                @background="selectedId = null"
+              >
+                <PdfField
+                  v-for="{ field, w, key } in widgets[i]"
+                  :key="key"
+                  on-page
+                  :field="field"
+                  :option="w.option"
+                  :model-value="values[field.name]"
+                  :style="{
+                    left: `${w.x * scale}px`,
+                    top: `${w.y * scale}px`,
+                    width: `${w.w * scale}px`,
+                    height: `${w.h * scale}px`,
+                    fontSize: `${Math.max(6, Math.min(w.h * 0.6, 12)) * scale}px`,
+                    pointerEvents: mode === 'select' ? 'auto' : 'none',
+                  }"
+                  @update:model-value="setValue(field.name, $event)"
+                />
+                <PdfItem
+                  v-for="item in items.filter((it) => it.page === i)"
+                  :key="item.id"
+                  :item="item"
+                  :view="view"
+                  :scale="scale"
+                  :selected="item.id === selectedId"
+                  :style="{ pointerEvents: mode === 'select' ? 'auto' : 'none' }"
+                  @select="select(item)"
+                  @remove="remove(item.id)"
+                  @change="change(item.id, $event)"
+                />
+              </PdfPage>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div class="side space-y-4">
-        <section class="panel-card p-4 space-y-3">
-          <div>
-            <h2 class="text-sm font-semibold text-text truncate" :title="file?.name">{{ file?.name }}</h2>
-            <p class="text-xs text-muted" data-testid="f2-28-summary">
-              {{ tr(`Páginas: ${pages.length} · Campos: ${fields.length} · Agregados: ${items.length}`, `Pages: ${pages.length} · Fields: ${fields.length} · Added: ${items.length}`) }}
+        <div class="side space-y-4">
+          <section class="panel-card p-4 space-y-3">
+            <div>
+              <h2 class="text-sm font-semibold text-text truncate" :title="file?.name">{{ file?.name }}</h2>
+              <p class="text-xs text-muted" data-testid="f2-28-summary">
+                {{ tr(`Páginas: ${pages.length} · Campos: ${fields.length} · Agregados: ${items.length}`, `Pages: ${pages.length} · Fields: ${fields.length} · Added: ${items.length}`) }}
+              </p>
+            </div>
+            <p v-if="covers" role="note" data-testid="f2-28-cover-note" class="flex items-start gap-2 rounded-brand border border-warning/50 bg-warning/10 p-3 text-xs text-text">
+              <Info class="w-4 h-4 shrink-0 text-warning" aria-hidden="true" />
+              {{ tr('Tapar solo cubre: lo de abajo sigue dentro del archivo y alguien podría copiarlo. No lo uses para ocultar datos confidenciales.', 'Covering only hides: what is underneath stays in the file and someone could copy it. Do not use it to hide confidential data.') }}
             </p>
-          </div>
-          <p v-if="covers" role="note" data-testid="f2-28-cover-note" class="flex items-start gap-2 rounded-brand border border-warning/50 bg-warning/10 p-3 text-xs text-text">
-            <Info class="w-4 h-4 shrink-0 text-warning" aria-hidden="true" />
-            {{ tr('Tapar solo cubre: lo de abajo sigue dentro del archivo y alguien podría copiarlo. No lo uses para ocultar datos confidenciales.', 'Covering only hides: what is underneath stays in the file and someone could copy it. Do not use it to hide confidential data.') }}
-          </p>
-          <label v-if="hasFields" class="flex items-start gap-2 text-sm text-text cursor-pointer">
-            <input v-model="flatten" type="checkbox" class="mt-0.5 w-4 h-4 accent-primary" data-testid="f2-28-flatten" />
-            <span>
-              {{ tr('Fijar el formulario', 'Lock the form') }}
-              <span class="block text-xs text-muted">{{ tr('Los campos quedan como texto y ya no se pueden cambiar.', 'Fields become plain text and can no longer be changed.') }}</span>
-            </span>
-          </label>
-          <button type="button" class="btn-primary w-full" :disabled="busy" data-testid="f2-28-save" @click="save">
-            <Download class="w-4 h-4" aria-hidden="true" />
-            <span>{{ busy ? tr('Guardando…', 'Saving…') : tr('Descargar PDF', 'Download PDF') }}</span>
-          </button>
-          <p v-if="saved" role="status" class="text-xs text-text break-all" data-testid="f2-28-saved">{{ tr(`Se descargó ${saved}`, `Downloaded ${saved}`) }}</p>
-        </section>
-
-        <section v-if="selected || mode === 'text'" class="panel-card p-4 space-y-3" data-testid="f2-28-properties">
-          <h2 class="text-sm font-semibold text-text">
-            {{ !selected || selected.type === 'text' ? tr('Texto', 'Text') : selected.type === 'cover' ? tr('Área tapada', 'Covered area') : selected.type === 'field-text' ? tr('Campo de texto nuevo', 'New text field') : tr('Casilla nueva', 'New checkbox') }}
-          </h2>
-          <div v-if="!selected || selected.type === 'text'" class="flex items-end gap-3">
-            <label class="text-xs text-muted flex-1">
-              {{ tr('Tamaño', 'Size') }}
-              <select class="input-control mt-1" :value="style.size" data-testid="f2-28-size" @change="restyle({ size: Number(($event.target as HTMLSelectElement).value) })">
-                <option v-for="s in SIZES" :key="s" :value="s">{{ s }}</option>
-              </select>
+            <label v-if="hasFields" class="flex items-start gap-2 text-sm text-text cursor-pointer">
+              <input v-model="flatten" type="checkbox" class="mt-0.5 w-4 h-4 accent-primary" data-testid="f2-28-flatten" />
+              <span>
+                {{ tr('Fijar el formulario', 'Lock the form') }}
+                <span class="block text-xs text-muted">{{ tr('Los campos quedan como texto y ya no se pueden cambiar.', 'Fields become plain text and can no longer be changed.') }}</span>
+              </span>
             </label>
-            <label class="text-xs text-muted">
-              Color
-              <input type="color" class="swatch mt-1" :value="style.color" @input="restyle({ color: ($event.target as HTMLInputElement).value })" />
-            </label>
-            <button type="button" class="btn-secondary font-bold" :class="style.bold ? 'border-primary bg-primary/10' : ''" :aria-pressed="style.bold" :aria-label="tr('Negrita', 'Bold')" @click="restyle({ bold: !style.bold })">{{ tr('N', 'B') }}</button>
-          </div>
-          <label v-else-if="selected.type === 'cover'" class="flex items-center justify-between text-xs text-muted">
-            {{ tr('Color', 'Color') }}
-            <input type="color" class="swatch" :value="selected.color" @input="change(selected.id, { color: ($event.target as HTMLInputElement).value })" />
-          </label>
-          <label v-else class="block text-xs text-muted">
-            {{ tr('Nombre del campo', 'Field name') }}
-            <input class="input-control mt-1" :value="selected.name" @input="change(selected.id, { name: ($event.target as HTMLInputElement).value })" />
-          </label>
-          <template v-if="selected">
-            <button type="button" class="btn-secondary text-xs w-full" data-testid="f2-28-remove" @click="remove(selected.id)">
-              <Trash2 class="w-4 h-4" aria-hidden="true" />
-              <span>{{ tr('Eliminar', 'Delete') }}</span>
+            <button type="button" class="btn-primary w-full" :disabled="busy" data-testid="f2-28-save" @click="save">
+              <Download class="w-4 h-4" aria-hidden="true" />
+              <span>{{ busy ? tr('Guardando…', 'Saving…') : tr('Descargar PDF', 'Download PDF') }}</span>
             </button>
-            <p class="text-xs text-muted">
-              {{ selected.type === 'text'
-                ? tr('Arrástralo desde el botón de color a su izquierda.', 'Drag it by the coloured button on its left.')
-                : tr('Flechas para mover, Mayús y flechas para cambiar el tamaño, Supr para borrar.', 'Arrows to move, Shift and arrows to resize, Delete to remove.') }}
-            </p>
-          </template>
-        </section>
+            <p v-if="saved" role="status" class="text-xs text-text break-all" data-testid="f2-28-saved">{{ tr(`Se descargó ${saved}`, `Downloaded ${saved}`) }}</p>
+          </section>
 
-        <section v-if="fields.length" class="panel-card p-4 space-y-3">
-          <h2 class="text-sm font-semibold text-text">{{ tr('Campos del formulario', 'Form fields') }}</h2>
-          <div class="space-y-3 max-h-96 overflow-y-auto pr-1" data-testid="f2-28-fields">
-            <label v-for="f in fields" :key="f.name" class="block space-y-1">
-              <span class="block truncate text-xs text-muted" :title="f.name">{{ f.name }}</span>
-              <PdfField :field="f" :model-value="values[f.name]" @update:model-value="setValue(f.name, $event)" />
+          <section v-if="selected || mode === 'text'" class="panel-card p-4 space-y-3" data-testid="f2-28-properties">
+            <h2 class="text-sm font-semibold text-text">
+              {{ !selected || selected.type === 'text' ? tr('Texto', 'Text') : selected.type === 'cover' ? tr('Área tapada', 'Covered area') : selected.type === 'field-text' ? tr('Campo de texto nuevo', 'New text field') : tr('Casilla nueva', 'New checkbox') }}
+            </h2>
+            <div v-if="!selected || selected.type === 'text'" class="flex items-end gap-3">
+              <label class="text-xs text-muted flex-1">
+                {{ tr('Tamaño', 'Size') }}
+                <select class="input-control mt-1" :value="style.size" data-testid="f2-28-size" @change="restyle({ size: Number(($event.target as HTMLSelectElement).value) })">
+                  <option v-for="s in SIZES" :key="s" :value="s">{{ s }}</option>
+                </select>
+              </label>
+              <label class="text-xs text-muted">
+                Color
+                <input type="color" class="swatch mt-1" :value="style.color" @input="restyle({ color: ($event.target as HTMLInputElement).value })" />
+              </label>
+              <button type="button" class="btn-secondary font-bold" :class="style.bold ? 'border-primary bg-primary/10' : ''" :aria-pressed="style.bold" :aria-label="tr('Negrita', 'Bold')" @click="restyle({ bold: !style.bold })">{{ tr('N', 'B') }}</button>
+            </div>
+            <label v-else-if="selected.type === 'cover'" class="flex items-center justify-between text-xs text-muted">
+              {{ tr('Color', 'Color') }}
+              <input type="color" class="swatch" :value="selected.color" @input="change(selected.id, { color: ($event.target as HTMLInputElement).value })" />
             </label>
-          </div>
-        </section>
+            <label v-else class="block text-xs text-muted">
+              {{ tr('Nombre del campo', 'Field name') }}
+              <input class="input-control mt-1" :value="selected.name" @input="change(selected.id, { name: ($event.target as HTMLInputElement).value })" />
+            </label>
+            <template v-if="selected">
+              <button type="button" class="btn-secondary text-xs w-full" data-testid="f2-28-remove" @click="remove(selected.id)">
+                <Trash2 class="w-4 h-4" aria-hidden="true" />
+                <span>{{ tr('Eliminar', 'Delete') }}</span>
+              </button>
+              <p class="text-xs text-muted">
+                {{ selected.type === 'text'
+                  ? tr('Arrástralo desde el botón de color a su izquierda.', 'Drag it by the coloured button on its left.')
+                  : tr('Flechas para mover, Mayús y flechas para cambiar el tamaño, Supr para borrar.', 'Arrows to move, Shift and arrows to resize, Delete to remove.') }}
+              </p>
+            </template>
+          </section>
+
+          <section v-if="fields.length" class="panel-card p-4 space-y-3">
+            <h2 class="text-sm font-semibold text-text">{{ tr('Campos del formulario', 'Form fields') }}</h2>
+            <div class="space-y-3 max-h-96 overflow-y-auto pr-1" data-testid="f2-28-fields">
+              <label v-for="f in fields" :key="f.name" class="block space-y-1">
+                <span class="block truncate text-xs text-muted" :title="f.name">{{ f.name }}</span>
+                <PdfField :field="f" :model-value="values[f.name]" @update:model-value="setValue(f.name, $event)" />
+              </label>
+            </div>
+          </section>
+        </div>
       </div>
-    </div>
+    </Teleport>
   </ToolWorkspace>
 </template>
 
@@ -396,6 +426,9 @@ async function save(): Promise<void> {
   position: sticky;
   top: 4.5rem;
   z-index: 20;
+}
+.expanded .bar {
+  top: 0;
 }
 .tool {
   display: inline-flex;
@@ -422,6 +455,9 @@ async function save(): Promise<void> {
     top: 4.5rem;
     max-height: calc(100vh - 6rem);
     overflow-y: auto;
+  }
+  .expanded .side {
+    top: 0;
   }
 }
 </style>

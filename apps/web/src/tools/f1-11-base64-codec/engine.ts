@@ -1,4 +1,5 @@
 import { fail, ok, type ToolResult } from '@/core/contracts';
+import { cleanBase64, detectFormat } from '@/core/files/base64Text';
 import { checkTextSizeLimit, formatBytes, getUtf8ByteLength } from '@/core/limits';
 import { sanitizeFileName } from '@/core/security';
 import {
@@ -293,6 +294,16 @@ function normalizeInputPayload(
   return input;
 }
 
+function encodeAs(bytes: Uint8Array, mime: string, o: Base64CodecOptions): string {
+  const dataUri = o.dataUri && o.variant === 'standard';
+  const body = encodeBytesToBase64Raw(bytes, {
+    variant: o.variant,
+    padding: o.padding || dataUri,
+    lineWrap76: o.lineWrap76 && !dataUri,
+  });
+  return dataUri ? `data:${mime};base64,${body}` : body;
+}
+
 export function executeBase64(
   rawInput: Base64InputPayload | string | Uint8Array,
   partialOptions?: Partial<Base64CodecOptions>
@@ -330,15 +341,12 @@ export function executeBase64(
       }
 
       const sourceBytes = utf8Encoder.encode(payload.text);
-      const encoded = encodeBytesToBase64Raw(sourceBytes, {
-        variant: options.variant,
-        padding: options.padding,
-        lineWrap76: options.lineWrap76,
-      });
+      const encoded = encodeAs(sourceBytes, 'text/plain;charset=utf-8', options);
 
       return ok(
         {
           direction: 'encode',
+          isFile: false,
           variant: options.variant,
           textOutput: encoded,
           bytes: sourceBytes,
@@ -370,17 +378,16 @@ export function executeBase64(
       );
     }
 
-    const encoded = encodeBytesToBase64Raw(fileBytes, {
-      variant: options.variant,
-      padding: options.padding,
-      lineWrap76: options.lineWrap76,
-    });
+    // The content is more reliable than the type the system gives, which is often empty
+    const mime = detectFormat(fileBytes)?.mime ?? (payload.mimeType || 'application/octet-stream');
+    const encoded = encodeAs(fileBytes, mime, options);
 
     const baseName = payload.fileName ? `${payload.fileName}.b64.txt` : 'file.b64.txt';
 
     return ok(
       {
         direction: 'encode',
+        isFile: false,
         variant: options.variant,
         textOutput: encoded,
         bytes: fileBytes,
@@ -420,6 +427,8 @@ export function executeBase64(
     }
   }
 
+  const { body, mime: declaredMime } = cleanBase64(base64Source);
+
   if (options.decodeTarget === 'utf8') {
     const sizeCheck = checkTextSizeLimit(base64Source, BASE64_LIMITS.MAX_TEXT_BYTES);
     if (!sizeCheck.allowed) {
@@ -446,7 +455,7 @@ export function executeBase64(
   const maxDecoded =
     options.decodeTarget === 'utf8' ? BASE64_LIMITS.MAX_TEXT_BYTES : BASE64_LIMITS.MAX_FILE_BYTES;
 
-  const decodedRes = decodeBase64ToBytes(base64Source, {
+  const decodedRes = decodeBase64ToBytes(body, {
     variant: options.variant,
     maxDecodedBytes: maxDecoded,
   });
@@ -481,15 +490,29 @@ export function executeBase64(
     );
   }
 
-  const safeOutName = sanitizeFileName(options.outputFileName, 'decoded.bin');
-  const safeMime =
-    options.outputMimeType.trim().length > 0
-      ? options.outputMimeType.trim()
-      : 'application/octet-stream';
+  const detected = detectFormat(decodedBytes);
+  const isFile =
+    options.decodeTarget === 'binary' ||
+    (options.decodeTarget === 'auto' &&
+      (!isUtf8Valid || detected !== null || decodedBytes.byteLength > BASE64_LIMITS.MAX_TEXT_BYTES));
+
+  // What the person wrote wins; the defaults give way to what the content says
+  const chosenName = options.outputFileName.trim();
+  const chosenMime = options.outputMimeType.trim();
+  const named = chosenName.length > 0 && chosenName !== DEFAULT_BASE64_OPTIONS.outputFileName;
+  const typed = chosenMime.length > 0 && chosenMime !== DEFAULT_BASE64_OPTIONS.outputMimeType;
+  const extension = detected?.extension ?? (isUtf8Valid ? 'txt' : 'bin');
+  const safeOutName = sanitizeFileName(named ? chosenName : `decoded.${extension}`, 'decoded.bin');
+  const safeMime = typed
+    ? chosenMime
+    : (detected?.mime ??
+      declaredMime ??
+      (isUtf8Valid ? 'text/plain;charset=utf-8' : DEFAULT_BASE64_OPTIONS.outputMimeType));
 
   return ok(
     {
       direction: 'decode',
+      isFile,
       variant: options.variant,
       textOutput: decodedUtf8,
       bytes: decodedBytes,

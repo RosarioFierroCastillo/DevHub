@@ -103,7 +103,7 @@ function handleDownload(): void {
         <div class="flex flex-wrap items-center gap-2 text-xs text-muted">
           <RouterLink
             to="/"
-            class="inline-flex items-center gap-1 hover:text-primary transition-colors font-medium"
+            class="inline-flex items-center gap-1 py-1.5 hover:text-primary transition-colors font-medium"
           >
             <ArrowLeft class="w-3.5 h-3.5" aria-hidden="true" />
             <span>{{ t('tool.backToCatalog') }}</span>

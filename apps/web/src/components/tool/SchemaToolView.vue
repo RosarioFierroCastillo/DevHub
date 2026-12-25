@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, reactive, ref, shallowRef, watch } from 'vue';
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, reactive, ref, shallowRef, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 import { fail, type ToolManifest, type ToolResult } from '@/core/contracts';
 import { formatBytes, LIMITS } from '@/core/limits';
@@ -23,10 +23,15 @@ import ToolWorkspace from '@/components/tool/ToolWorkspace.vue';
 import ValueTree from '@/components/tool/ValueTree.vue';
 import { ArrowDown, ArrowUp, Download, Play, Upload, X } from '@lucide/vue';
 
+// Carries the PDF reader, which only a few tools need
+const PdfViewer = defineAsyncComponent(() => import('@/components/pdf/PdfViewer.vue'));
+
 const props = defineProps<{ definition: SchemaToolDefinition; manifest: ToolManifest }>();
 const { t, locale } = useI18n();
 
 const MAX_ROWS_SHOWN = 500;
+/** Longer texts freeze the page when they are drawn */
+const MAX_TEXT_SHOWN = 200_000;
 const MAX_TOTAL_FILE_BYTES = LIMITS.MAX_FILE_BYTES * 4;
 const values = reactive<Record<string, FieldValue>>(defaultValues(props.definition));
 const result = shallowRef<ToolResult<ToolOutput> | null>(null);
@@ -76,9 +81,16 @@ const outputText = computed(() => {
   const o = output.value;
   if (!o) return '';
   if (o.text !== undefined) return o.text;
+  // A second download button, only for the figures, would be taken for the one of the PDF
+  if (pdfs.value.length > 0) return '';
   const stats = (o.stats ?? []).map(([k, v]) => `${k}: ${v}`).join('\n');
   return [stats, tableText.value].filter((s) => s.length > 0).join('\n\n');
 });
+
+const pdfs = computed(() => output.value?.pdfs ?? (output.value?.files ?? []).filter((f) => f.mime === 'application/pdf'));
+/** The viewer has its own download button */
+const otherFiles = computed(() => (output.value?.files ?? []).filter((f) => pdfs.value.length > 1 || !pdfs.value.includes(f)));
+const shownText = computed(() => output.value?.text?.slice(0, MAX_TEXT_SHOWN) ?? '');
 
 function isMissingRequired(): boolean {
   return (props.definition.required ?? []).some((key) => {
@@ -427,10 +439,10 @@ function setText(key: string, event: Event): void {
         />
       </div>
 
-      <ul v-if="output.files && output.files.length > 0" class="space-y-2">
+      <ul v-if="otherFiles.length > 0" class="space-y-2">
         <li
-          v-for="f in output.files"
-          :key="f.name"
+          v-for="(f, i) in otherFiles"
+          :key="`${i}-${f.name}`"
           class="flex flex-wrap items-center justify-between gap-2 border border-border rounded-brand p-3 text-sm"
         >
           <span class="text-text break-all">
@@ -442,6 +454,9 @@ function setText(key: string, event: Event): void {
           </button>
         </li>
       </ul>
+
+      <!-- On phones it goes from edge to edge of the card -->
+      <div v-if="pdfs.length > 0" class="-mx-5 sm:mx-0"><PdfViewer :files="pdfs" /></div>
 
       <div v-for="(tb, i) in output.tables ?? []" :key="i" class="space-y-2">
         <h3 v-if="tb.title" class="text-sm font-semibold text-text">{{ tb.title }}</h3>
@@ -471,7 +486,7 @@ function setText(key: string, event: Event): void {
 
       <textarea
         v-if="output.text !== undefined"
-        :value="output.text"
+        :value="shownText"
         readonly
         rows="12"
         spellcheck="false"
@@ -479,6 +494,9 @@ function setText(key: string, event: Event): void {
         class="input-control font-mono text-xs leading-relaxed resize-y"
         :data-testid="`${idPrefix}-result`"
       />
+      <p v-if="(output.text?.length ?? 0) > MAX_TEXT_SHOWN" class="text-xs text-muted">
+        {{ tr('Aquí se ve solo el principio; copiar y descargar incluyen todo.', 'Only the beginning is shown here; copy and download include everything.') }}
+      </p>
     </section>
   </ToolWorkspace>
 </template>

@@ -152,6 +152,8 @@ La especificación (8.1) también exige aislamiento de red, y eso solo se puede 
 | `F2-32B` | Excel a PDF | `/herramientas/excel-a-pdf` | `f2-32-office-to-pdf/`, `core/office/` | Completado (agregada) |
 | `F2-32C` | PowerPoint a PDF | `/herramientas/powerpoint-a-pdf` | `f2-32-office-to-pdf/`, `core/office/` | Completado (agregada) |
 | `F2-32D` | Texto, Markdown o HTML a PDF | `/herramientas/texto-a-pdf` | `f2-32-office-to-pdf/`, `core/office/` | Completado (agregada) |
+| `F2-33A` | PDF a Base64 | `/herramientas/pdf-a-base64` | `f2-33-pdf-base64/` | Completado (agregada) |
+| `F2-33B` | Base64 a PDF | `/herramientas/base64-a-pdf` | `f2-33-pdf-base64/`, `components/pdf/` | Completado (agregada) |
 
 ### 3.6 Matriz de Fase 3
 
@@ -210,6 +212,19 @@ Nueve herramientas pedidas por `Gus05Aguilar`, fuera de la especificación origi
 **Diferencias vistas:** el reporte de ventas pasa de 7 a 8 páginas en Word, y el artículo, de 1 a 2.
 
 **No probado:** Chrome, Firefox, Safari y celulares reales; archivos creados con LibreOffice o Google Docs; PDF escaneados con texto reconocido por otro programa.
+
+### 3.9 Visor de PDF, Base64 y celular (rama `toolix`, 2026-12-24)
+
+Pedido por `Gus05Aguilar`. Decisiones y límites en el [ADR 0011](decisions/0011-pdf-viewer-and-phones.md).
+
+| Revisión (Windows 11, Node 26, Microsoft Edge) | Resultado |
+|---|---|
+| `npm run lint`, `npm run typecheck`, `npm run build` | Sin errores |
+| `npm run test:run` | `71` archivos, `569` pruebas aprobadas |
+| `npm run test:e2e` (con `PW_CHANNEL=msedge`) | `61/61` aprobadas |
+| Las 103 herramientas y la portada con su ejemplo, a 320 y 768 px | Ninguna se sale de la pantalla; controles de 40px o más, salvo enlaces de texto |
+
+**No probado:** celulares reales, Safari, Chrome y Firefox. El celular se simuló en Edge.
 
 ---
 

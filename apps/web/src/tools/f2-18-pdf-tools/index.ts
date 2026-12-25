@@ -37,7 +37,7 @@ export const f218bTool = defineSchemaTool({
   },
   run: async (v, { tr, signal }) => {
     const { splitPdf } = await import('./engine');
-    return mapResult(await splitPdf(v.files('file')[0], v.str('mode') as SplitMode, v.str('ranges'), signal, tr), (r) => ({ stats: [[tr('Documentos', 'Documents'), String(r.documents)] as const], files: [r.file] }));
+    return mapResult(await splitPdf(v.files('file')[0], v.str('mode') as SplitMode, v.str('ranges'), signal, tr), (r) => ({ stats: [[tr('Documentos', 'Documents'), String(r.documents)] as const], files: [r.file], pdfs: r.pdfs }));
   },
 });
 

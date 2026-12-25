@@ -44,9 +44,10 @@ const id = useId();
     <path class="fold" d="M32 2v8a4 4 0 0 0 4 4h8Z" />
 
     <!-- The badge that names it. The letters are drawn, so they look the same with any font -->
-    <template v-if="kind === 'pdf' || kind === 'text'">
+    <template v-if="kind === 'pdf' || kind === 'text' || kind === 'code'">
       <rect class="badge" :fill="`url(#${id}-badge)`" x="2" y="28" width="38" height="16" rx="3" />
       <path v-if="kind === 'pdf'" class="letter" d="M8.5 40.5v-9h3a2.8 2.8 0 0 1 0 5.6h-3M18.5 31.5v9h1.8a4 4 0 0 0 4-4v-1a4 4 0 0 0-4-4ZM34.5 31.5h-5v9M29.5 36.2h4" />
+      <path v-else-if="kind === 'code'" class="letter" d="M8 40.5v-9h3.2a2.2 2.2 0 0 1 0 4.4H8h3.6a2.3 2.3 0 0 1 0 4.6ZM23.6 31.7c-3.2.5-5 3-5 6.1a2.7 2.7 0 1 0 2.7-2.8 2.7 2.7 0 0 0-2.7 2.8M33.6 40.5v-9l-5 6.4h6.9" />
       <path v-else class="letter" d="M7 31.5h7M10.5 31.5v9M18 31.5l6 9M24 31.5l-6 9M28 31.5h7M31.5 31.5v9" />
     </template>
     <template v-else-if="kind !== 'image'">
