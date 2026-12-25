@@ -3,6 +3,8 @@ import { phase2Tools } from '@/tools/phase2';
 import { phase3Tools } from '@/tools/phase3';
 import { f227Tool } from '@/tools/f2-27-offline-app';
 import { f228Tool } from '@/tools/f2-28-pdf-editor';
+import { f234Tool } from '@/tools/f2-34-pdf-pages';
+import { f235Tool } from '@/tools/f2-35-pdf-sign';
 import { f229Tool } from '@/tools/f2-29-audio-extract';
 import { f230Tool } from '@/tools/f2-30-audio-merge';
 import { f311Tool } from '@/tools/f3-11-workflows';
@@ -54,7 +56,7 @@ export function registerAllTools(): void {
     f120Tool,
   ];
 
-  for (const tool of [...phase1Tools, ...phase2Tools, f227Tool, f228Tool, f229Tool, f230Tool, ...phase3Tools, f311Tool]) {
+  for (const tool of [...phase1Tools, ...phase2Tools, f227Tool, f228Tool, f229Tool, f230Tool, f234Tool, f235Tool, ...phase3Tools, f311Tool]) {
     registerTool(tool);
   }
 }

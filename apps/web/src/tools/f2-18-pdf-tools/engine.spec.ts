@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { unzipSync } from 'fflate';
-import { PDFDocument } from 'pdf-lib';
+import { PDFArray, PDFDict, PDFDocument, PDFName } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
 import { samplePng } from '@/core/files/binary';
 import { fileFrom } from '@/core/schema/schemaTool';
@@ -53,5 +53,22 @@ describe('F2-18 PDF tools', () => {
     expect((await splitPdf(fileFrom('d.pdf', '%PDF-1.7 basura'), 'each', '')).ok).toBe(false);
     expect((await mergePdfs([fileFrom('a', 'hola'), signed])).ok).toBe(false);
     expect((await imagesToPdf([fileFrom('a.png', samplePng().subarray(0, 40))], 'a4', 0)).ok).toBe(false);
+  });
+  it('leaves nothing hidden of the pages left out, and keeps the links between the others', async () => {
+    const d = await PDFDocument.create();
+    const pages = [201, 202, 203].map((w) => d.addPage([w, 100]));
+    const link = (to: number) => d.context.register(d.context.obj({ Type: 'Annot', Subtype: 'Link', Rect: [0, 0, 50, 50], P: pages[2]!.ref, Dest: [pages[to]!.ref, 'Fit'] }));
+    const jump = d.context.register(d.context.obj({ Type: 'Annot', Subtype: 'Link', Rect: [0, 0, 9, 9], A: { S: 'GoTo', D: [pages[2]!.ref, 'Fit'] } }));
+    pages[0]!.node.set(PDFName.of('Annots'), d.context.obj([link(1), link(2), jump]));
+    const file = fileFrom('x.pdf', await d.save());
+    const r = await splitPdf(file, 'extract', '2, 1');
+    if (!r.ok) throw new Error(r.message);
+    const out = await PDFDocument.load(r.data.file.bytes);
+    const sheets = out.context.enumerateIndirectObjects().flatMap(([, o]) => (o instanceof PDFDict && o.lookup(PDFName.of('Type')) === PDFName.of('Page') ? [String(o.lookup(PDFName.of('MediaBox')))] : []));
+    expect(sheets.sort()).toEqual(['[ 0 0 201 100 ]', '[ 0 0 202 100 ]']);
+    const [second, first] = out.getPages();
+    const dest = (i: number) => first!.node.Annots()!.lookup(i, PDFDict).lookup(PDFName.of('Dest'));
+    expect((dest(0) as PDFArray).get(0)).toBe(second!.ref);
+    expect(dest(1)).toBeUndefined();
   });
 });

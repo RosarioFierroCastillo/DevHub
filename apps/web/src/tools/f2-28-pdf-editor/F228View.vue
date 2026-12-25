@@ -1,49 +1,57 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref, shallowRef } from 'vue';
+import { computed, ref, shallowRef } from 'vue';
 import { Download, Eraser, Info, Maximize2, Minimize2, MousePointer2, SquareCheck, TextCursorInput, Trash2, Type, ZoomIn, ZoomOut } from '@lucide/vue';
-import { useExpanded } from '@/components/pdf/useExpanded';
 import FileDrop from '@/components/tool/FileDrop.vue';
 import ToolWorkspace from '@/components/tool/ToolWorkspace.vue';
-import { openPdfView, type PDFDocumentProxy } from '@/core/files/pdfjs';
-import { formatBytes, LIMITS } from '@/core/limits';
-import type { InputFile } from '@/core/schema/schemaTool';
 import { downloadBlob } from '@/core/security';
 import { useI18n } from '@/i18n/useI18n';
-import { applyEdits, openForm, sampleForm, type BoxItem, type FieldValue, type FormField, type Item, type PageView, type Rect } from './engine';
+import { applyEdits, sampleForm, type BoxItem, type FieldValue, type FormField, type Item, type Rect } from './engine';
 import { f228Tool } from './index';
 import PdfField from './PdfField.vue';
 import PdfItem from './PdfItem.vue';
 import PdfPage from './PdfPage.vue';
+import { usePdfStage } from './usePdfStage';
 
 type Mode = 'select' | 'text' | BoxItem['type'];
-const MAX_BYTES = LIMITS.MAX_FILE_BYTES * 4;
 const SIZES = [8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 32, 40, 48];
 
 const { locale } = useI18n();
 const tr = (es: string, en: string) => (locale.value === 'en' ? en : es);
 
-const file = shallowRef<InputFile | null>(null);
-const pdf = shallowRef<PDFDocumentProxy | null>(null);
-const pages = shallowRef<PageView[]>([]);
 const fields = shallowRef<FormField[]>([]);
 const original = shallowRef<Record<string, FieldValue>>({});
 const values = ref<Record<string, FieldValue>>({});
 const items = ref<Item[]>([]);
 const mode = ref<Mode>('select');
 const selectedId = ref<number | null>(null);
-const scale = ref(1);
 const style = ref({ size: 14, color: '#000000', bold: false });
 const flatten = ref(false);
-const busy = ref(false);
-const error = ref<string | null>(null);
-const openWarnings = ref<string[]>([]);
 const saveWarnings = ref<string[]>([]);
 const saved = ref('');
 const board = ref<HTMLElement | null>(null);
 const editor = ref<HTMLElement | null>(null);
-const { expanded, toggle } = useExpanded();
 let nextId = 1;
-let request = 0;
+
+const { file, pdf, pages, scale, busy, error, openWarnings, expanded, clear, open, choose, zoom, expand, middle, whileOpen } = usePdfStage(tr, {
+  board,
+  editor,
+  open: (form) => {
+    fields.value = form.fields;
+    original.value = form.values;
+    values.value = { ...form.values };
+    mode.value = form.fields.length ? 'select' : 'text';
+  },
+  clear: () => {
+    fields.value = [];
+    original.value = values.value = {};
+    items.value = [];
+    selectedId.value = null;
+    mode.value = 'select';
+    flatten.value = false;
+    saveWarnings.value = [];
+    saved.value = '';
+  },
+});
 
 const modes = computed(() => [
   { id: 'select' as const, icon: MousePointer2, label: tr('Seleccionar', 'Select'), hint: tr('Llena los campos, o mueve y edita lo que agregaste.', 'Fill in the fields, or move and edit what you added.') },
@@ -61,92 +69,8 @@ const covers = computed(() => items.value.some((i) => i.type === 'cover'));
 const hasFields = computed(() => fields.value.length > 0 || items.value.some((i) => i.type === 'field-text' || i.type === 'field-check'));
 const widgets = computed(() => pages.value.map((_, page) => fields.value.flatMap((field) => field.widgets.flatMap((w, i) => (w.page === page ? [{ field, w, key: `${field.name}/${i}` }] : [])))));
 
-function clear(): void {
-  request++;
-  expanded.value = false;
-  void pdf.value?.loadingTask.destroy();
-  pdf.value = null;
-  file.value = null;
-  pages.value = [];
-  fields.value = [];
-  original.value = values.value = {};
-  items.value = [];
-  selectedId.value = null;
-  mode.value = 'select';
-  flatten.value = false;
-  busy.value = false;
-  error.value = null;
-  openWarnings.value = saveWarnings.value = [];
-  saved.value = '';
-}
-onBeforeUnmount(clear);
-
-async function open(name: string, load: () => Promise<Uint8Array>): Promise<void> {
-  clear();
-  const own = request;
-  busy.value = true;
-  let doc: PDFDocumentProxy | null = null;
-  try {
-    const input: InputFile = { name, bytes: await load(), type: 'application/pdf', lastModified: 0 };
-    // First the checks for protected or damaged files, which give a clear reason
-    const check = await openForm(input, [], tr);
-    if (own !== request) return;
-    if (!check.ok) {
-      error.value = check.message;
-      return;
-    }
-    doc = await openPdfView(input.bytes);
-    const views: PageView[] = [];
-    for (let i = 1; i <= doc.numPages && own === request; i++) {
-      const v = (await doc.getPage(i)).getViewport({ scale: 1 });
-      views.push({ width: v.width, height: v.height, rotation: v.rotation, transform: [...v.transform] });
-    }
-    const form = await openForm(input, views, tr);
-    if (own !== request) return;
-    if (!form.ok) {
-      error.value = form.message;
-      return;
-    }
-    file.value = input;
-    pages.value = views;
-    fields.value = form.data.fields;
-    original.value = form.data.values;
-    values.value = { ...form.data.values };
-    openWarnings.value = form.data.warnings;
-    mode.value = form.data.fields.length ? 'select' : 'text';
-    pdf.value = doc;
-    doc = null;
-    await nextTick();
-    fit();
-  } catch {
-    if (own === request) error.value = tr(`'${name}' está dañado o usa un formato no compatible.`, `'${name}' is damaged or uses an unsupported format.`);
-  } finally {
-    if (own === request) busy.value = false;
-    void doc?.loadingTask.destroy();
-  }
-}
-/** As large as the space allows */
-function fit(): void {
-  const room = (board.value?.clientWidth ?? 800) - (window.innerWidth < 640 ? 38 : 48);
-  scale.value = Math.max(0.3, Math.min(2.5, Math.floor((room / Math.max(1, ...pages.value.map((v) => v.width))) * 20) / 20));
-}
-async function expand(): Promise<void> {
-  toggle();
-  await nextTick();
-  fit();
-  await nextTick();
-  editor.value?.querySelector<HTMLElement>('[data-expand]')?.focus();
-}
-function choose(f: File): void {
-  if (f.size > MAX_BYTES) {
-    error.value = tr(`El archivo supera ${formatBytes(MAX_BYTES)}.`, `The file exceeds ${formatBytes(MAX_BYTES)}.`);
-    return;
-  }
-  void open(f.name, async () => new Uint8Array(await f.arrayBuffer()));
-}
-
 function freeName(base: string): string {
-  const used = new Set([...fields.value.map((f) => f.name), ...items.value.map((i) => (i.type === 'text' ? '' : i.name))]);
+  const used = new Set([...fields.value.map((f) => f.name), ...items.value.map((i) => ('name' in i ? i.name : ''))]);
   let n = 1;
   while (used.has(`${base}_${n}`)) n++;
   return `${base}_${n}`;
@@ -174,13 +98,8 @@ function chooseMode(id: Mode, event: MouseEvent): void {
   mode.value = id;
   selectedId.value = null;
   if (event.detail !== 0 || id === 'select') return;
-  const middle = window.innerHeight / 2;
-  const shown = Array.from(board.value?.querySelectorAll<HTMLElement>('[data-page]') ?? [], (el) => ({ page: Number(el.dataset.page), box: el.getBoundingClientRect() }));
-  const best = shown.sort((a, b) => Math.abs((a.box.top + a.box.bottom) / 2 - middle) - Math.abs((b.box.top + b.box.bottom) / 2 - middle))[0];
-  if (!best) return;
-  const view = pages.value[best.page]!;
-  const y = Math.max(20, Math.min(view.height - 20, (middle - best.box.top) / scale.value));
-  create(id, best.page, { x: view.width / 2, y, w: 0, h: 0 }, true);
+  const at = middle();
+  if (at) create(id, at.page, { x: pages.value[at.page]!.width / 2, y: at.y, w: 0, h: 0 }, true);
 }
 function change(id: number, patch: Partial<Item>): void {
   items.value = items.value.map((i) => (i.id === id ? ({ ...i, ...patch } as Item) : i));
@@ -209,17 +128,11 @@ function onEscape(): void {
   selectedId.value = null;
   mode.value = 'select';
 }
-const zoom = (delta: number) => (scale.value = Math.max(0.3, Math.min(3, Math.round((scale.value + delta) * 20) / 20)));
 
 async function save(): Promise<void> {
-  if (!file.value || busy.value) return;
-  busy.value = true;
-  error.value = null;
   saved.value = '';
-  const own = request;
-  const res = await applyEdits(file.value, { pages: pages.value, values: changedValues.value, items: items.value, flatten: flatten.value }, tr);
-  if (own !== request) return;
-  busy.value = false;
+  const res = await whileOpen((f) => applyEdits(f, { pages: pages.value, values: changedValues.value, items: items.value, flatten: flatten.value }, tr));
+  if (!res) return;
   if (!res.ok) {
     error.value = res.message;
     return;
@@ -285,6 +198,7 @@ async function save(): Promise<void> {
                   <component :is="expanded ? Minimize2 : Maximize2" class="w-4 h-4" aria-hidden="true" />
                   <span class="hidden sm:inline">{{ expanded ? tr('Reducir', 'Shrink') : tr('Ampliar', 'Enlarge') }}</span>
                 </button>
+                <button type="button" class="btn-primary lg:hidden" :disabled="busy" :aria-label="tr('Descargar PDF', 'Download PDF')" @click="save"><Download class="w-4 h-4" aria-hidden="true" /></button>
               </div>
             </div>
             <p class="px-1 text-xs text-muted">{{ hint }}</p>
@@ -385,7 +299,7 @@ async function save(): Promise<void> {
               {{ tr('Color', 'Color') }}
               <input type="color" class="swatch" :value="selected.color" @input="change(selected.id, { color: ($event.target as HTMLInputElement).value })" />
             </label>
-            <label v-else class="block text-xs text-muted">
+            <label v-else-if="selected.type !== 'image'" class="block text-xs text-muted">
               {{ tr('Nombre del campo', 'Field name') }}
               <input class="input-control mt-1" :value="selected.name" @input="change(selected.id, { name: ($event.target as HTMLInputElement).value })" />
             </label>

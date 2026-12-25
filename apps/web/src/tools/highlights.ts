@@ -87,6 +87,8 @@ export const TOOL_HIGHLIGHTS: Record<string, readonly Item[]> = {
   'F2-32D': [['Escribe o abre un archivo', 'Write or open a file'], ['Markdown y HTML con formato', 'Formatted Markdown and HTML'], ['Numera las páginas', 'Numbers the pages']],
   'F2-33A': [['Convierte el PDF en texto', 'Turns the PDF into text'], ['Listo para una API o base de datos', 'Ready for an API or database'], ['Con prefijo para páginas web', 'With a prefix for web pages']],
   'F2-33B': [['Recupera el PDF desde el texto', 'Recovers the PDF from the text'], ['Lo ves en grande antes de bajarlo', 'See it large before downloading'], ['Acepta el prefijo data:', 'Accepts the data: prefix']],
+  'F2-34': [['Arrastra para ordenar', 'Drag to reorder'], ['Gira, borra o duplica', 'Turn, delete or duplicate'], ['Mezcla varios PDF', 'Mixes several PDFs'], ['Se puede deshacer', 'Changes can be undone']],
+  'F2-35': [['Firma con el dedo o el mouse', 'Sign with finger or mouse'], ['O usa una foto de tu firma', 'Or use a photo of your signature'], ['Ponla en todas las páginas', 'Place it on every page'], ['Agrega fecha y texto', 'Add the date and text']],
   'F3-01': [['Tu dirección en internet', 'Your address on the internet'], ['No guarda historial', 'Keeps no history'], ['Usa el servidor de este sitio', 'Uses this site\'s server']],
   'F3-02': [['A qué servidor apunta un dominio', 'Where a domain points'], ['Correo, alias y verificaciones', 'Mail, aliases, verifications'], ['Usa el servidor de este sitio', 'Uses this site\'s server']],
   'F3-03': [['Dice si un sitio responde', 'Tells if a site responds'], ['Código y tiempo de respuesta', 'Status code and timing'], ['Usa el servidor de este sitio', 'Uses this site\'s server']],

@@ -1,6 +1,6 @@
 import {
   degrees, PDFCheckBox, PDFDocument, PDFDropdown, PDFName, PDFOptionList, PDFRadioGroup, PDFTextField, rgb, StandardFonts,
-  type PDFFont, type PDFForm, type PDFWidgetAnnotation,
+  type PDFFont, type PDFImage, type PDFForm, type PDFWidgetAnnotation,
 } from 'pdf-lib';
 import { fail, ok, type ToolResult } from '@/core/contracts';
 import { ES, type InputFile, type OutputFile, type Tr } from '@/core/schema/schemaTool';
@@ -53,7 +53,15 @@ export interface BoxItem extends Rect {
   color: string;
   name: string;
 }
-export type Item = TextItem | BoxItem;
+export interface ImageItem extends Rect {
+  id: number;
+  type: 'image';
+  page: number;
+  /** Address used to show it on screen */
+  url: string;
+  png: Uint8Array;
+}
+export type Item = TextItem | BoxItem | ImageItem;
 
 /** Where a browser places the first line of Helvetica inside its box, in font sizes */
 const BASELINE = 0.95;
@@ -173,6 +181,8 @@ export interface Edits {
   values: Record<string, FieldValue>;
   items: Item[];
   flatten: boolean;
+  /** Added to the file name */
+  ending?: string;
 }
 
 function setValue(form: PDFForm, name: string, value: FieldValue, font: PDFFont): boolean {
@@ -221,6 +231,17 @@ export async function applyEdits(file: InputFile, edits: Edits, tr: Tr = ES): Pr
   for (const it of items) {
     if (it.type === 'cover') docPages[it.page]!.drawRectangle({ ...toPdfRect(pages[it.page]!, it), color: parseColor(it.color), borderWidth: 0 });
   }
+  const drawn = new Map<Uint8Array, PDFImage>();
+  for (const it of items) {
+    if (it.type !== 'image') continue;
+    const image = drawn.get(it.png) ?? (await doc.embedPng(it.png));
+    drawn.set(it.png, image);
+    const view = pages[it.page]!;
+    // The lower left corner as it is seen, which is where the turned image starts
+    const [x, y] = toPdfPoint(view, it.x, it.y + it.h);
+    const s = scaleOf(view);
+    docPages[it.page]!.drawImage(image, { x, y, width: it.w / s, height: it.h / s, rotate: degrees(view.rotation) });
+  }
   for (const it of items) {
     if (it.type !== 'text' || !it.text.trim()) continue;
     const view = pages[it.page]!;
@@ -267,7 +288,7 @@ export async function applyEdits(file: InputFile, edits: Edits, tr: Tr = ES): Pr
       form.flatten({ updateFieldAppearances: false });
     }
     const bytes = await doc.save({ updateFieldAppearances: false });
-    return ok({ name: `${file.name.replace(/\.pdf$/i, '').slice(0, 100)}-editado.pdf`, bytes, mime: PDF_MIME }, warnings);
+    return ok({ name: `${file.name.replace(/\.pdf$/i, '').slice(0, 100)}-${edits.ending ?? tr('editado', 'edited')}.pdf`, bytes, mime: PDF_MIME }, warnings);
   } catch {
     return edits.flatten
       ? fail('FLATTEN', tr('No se pudo fijar este formulario. Desmarca esa opción y guarda de nuevo.', 'This form could not be locked. Clear that option and save again.'))

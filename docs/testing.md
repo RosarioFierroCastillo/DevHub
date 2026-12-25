@@ -29,6 +29,7 @@
    - `tests/e2e/toolix.spec.ts` cubre la portada (animación, menú, teclado y celular), el editor de PDF y las herramientas de audio. `tests/unit/catalog.spec.ts` exige que cada herramienta tenga su lista de funciones, ícono y categoría.
    - `src/core/pdf/pdf.spec.ts` y `src/core/office/office.spec.ts` convierten documentos y leen el resultado con otro lector. `tests/e2e/conversions.spec.ts` usa las nueve conversiones en el navegador con la CSP de producción, incluidos PDF escaneados, dañados y con contraseña, y la cancelación.
    - `tests/e2e/pdf-viewer.spec.ts` comprueba que los PDF terminados se dibujen en grande antes de descargarlos, la ida y vuelta entre PDF y Base64, y el uso con tamaño y toque de celular.
+   - `tests/e2e/pdf-pages-sign.spec.ts` arrastra páginas y firma con mouse, teclado y toque simulado, y revisa el PDF descargado. `f2-18` y `f2-34` comprueban que las páginas borradas no queden dentro del archivo.
 
 ---
 

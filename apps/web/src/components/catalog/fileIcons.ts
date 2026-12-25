@@ -1,5 +1,5 @@
 import type { Component } from 'vue';
-import { Merge, Minimize2, Pencil, Scissors } from '@lucide/vue';
+import { LayoutGrid, Merge, Minimize2, Pencil, Scissors, Signature } from '@lucide/vue';
 
 export type FileKind = 'pdf' | 'word' | 'excel' | 'powerpoint' | 'image' | 'text' | 'code';
 export interface FileArt {
@@ -29,5 +29,7 @@ export const FILE_ART: Record<string, FileArt> = {
   'F2-32D': { files: ['text', 'pdf'] },
   'F2-33A': { files: ['pdf', 'code'] },
   'F2-33B': { files: ['code', 'pdf'] },
+  'F2-34': { files: ['pdf'], action: LayoutGrid },
+  'F2-35': { files: ['pdf'], action: Signature },
   'F3-06': { files: ['pdf'], action: Minimize2 },
 };

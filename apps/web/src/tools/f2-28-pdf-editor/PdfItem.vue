@@ -34,7 +34,7 @@ const textSize = computed(() => {
 });
 const title = computed(() => {
   const it = props.item;
-  return it.type === 'text' ? tr('Texto', 'Text') : it.type === 'cover' ? tr('Área tapada', 'Covered area') : it.name;
+  return it.type === 'text' ? tr('Texto', 'Text') : it.type === 'cover' ? tr('Área tapada', 'Covered area') : it.type === 'image' ? tr('Firma', 'Signature') : it.name;
 });
 
 onMounted(async () => {
@@ -51,6 +51,12 @@ function moveTo(x: number, y: number): void {
 }
 function resizeTo(w: number, h: number): void {
   const it = props.item;
+  if (it.type === 'image') {
+    // A signature is never stretched
+    const shape = it.h / it.w;
+    const wide = Math.max(16, Math.min(props.view.width - it.x, (props.view.height - it.y) / shape, Math.max(w, h / shape)));
+    return emit('change', { w: wide, h: wide * shape });
+  }
   emit('change', { w: Math.max(6, Math.min(props.view.width - it.x, w)), h: Math.max(6, Math.min(props.view.height - it.y, h)) });
 }
 function drag(e: PointerEvent): void {
@@ -75,7 +81,8 @@ function onKey(e: KeyboardEvent): void {
   e.preventDefault();
   const [dx, dy] = [step[0]! * 2, step[1]! * 2];
   const it = props.item;
-  if (e.shiftKey && it.type !== 'text') resizeTo(it.w + dx, it.h + dy);
+  if (e.shiftKey && it.type === 'image') resizeTo(it.w + dx + dy, 0);
+  else if (e.shiftKey && it.type !== 'text') resizeTo(it.w + dx, it.h + dy);
   else moveTo(it.x + dx, it.y + dy);
 }
 function leaveText(): void {
@@ -116,7 +123,8 @@ function leaveText(): void {
     @focus="emit('select')"
     @keydown="onKey"
   >
-    <SquareCheck v-if="item.type === 'field-check'" class="w-full h-full" aria-hidden="true" />
+    <img v-if="item.type === 'image'" :src="item.url" alt="" class="w-full h-full pointer-events-none" draggable="false" />
+    <SquareCheck v-else-if="item.type === 'field-check'" class="w-full h-full" aria-hidden="true" />
     <span v-else-if="item.type === 'field-text' && item.h * scale > 12" class="name">{{ item.name }}</span>
     <span v-if="selected && item.w * scale > 24" class="handle touch-none" aria-hidden="true" @pointerdown="resize" />
   </div>
@@ -191,5 +199,13 @@ function leaveText(): void {
   border-radius: 3px;
   background: var(--pdf-mark);
   cursor: nwse-resize;
+}
+@media (pointer: coarse) {
+  .handle {
+    right: -14px;
+    bottom: -14px;
+    width: 28px;
+    height: 28px;
+  }
 }
 </style>

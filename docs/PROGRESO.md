@@ -154,6 +154,8 @@ La especificación (8.1) también exige aislamiento de red, y eso solo se puede 
 | `F2-32D` | Texto, Markdown o HTML a PDF | `/herramientas/texto-a-pdf` | `f2-32-office-to-pdf/`, `core/office/` | Completado (agregada) |
 | `F2-33A` | PDF a Base64 | `/herramientas/pdf-a-base64` | `f2-33-pdf-base64/` | Completado (agregada) |
 | `F2-33B` | Base64 a PDF | `/herramientas/base64-a-pdf` | `f2-33-pdf-base64/`, `components/pdf/` | Completado (agregada) |
+| `F2-34` | Organizar páginas de PDF | `/herramientas/organizar-pdf` | `f2-34-pdf-pages/` | Completado (agregada) |
+| `F2-35` | Firmar PDF | `/herramientas/firmar-pdf` | `f2-35-pdf-sign/`, `f2-28-pdf-editor/` | Completado (agregada) |
 
 ### 3.6 Matriz de Fase 3
 
@@ -225,6 +227,21 @@ Pedido por `Gus05Aguilar`. Decisiones y límites en el [ADR 0011](decisions/0011
 | Las 103 herramientas y la portada con su ejemplo, a 320 y 768 px | Ninguna se sale de la pantalla; controles de 40px o más, salvo enlaces de texto |
 
 **No probado:** celulares reales, Safari, Chrome y Firefox. El celular se simuló en Edge.
+
+### 3.10 Organizar páginas y firmar PDF (rama `toolix`, 2026-12-25)
+
+Pedido por `Gus05Aguilar`. Decisiones y límites en el [ADR 0012](decisions/0012-organize-and-sign-pdf.md).
+
+| Revisión (Windows 11, Node 26, Microsoft Edge) | Resultado |
+|---|---|
+| `npm run lint`, `npm run typecheck`, `npm run build` | Sin errores |
+| `npm run test:run` | `73` archivos, `583` pruebas aprobadas |
+| `npm run test:e2e` (con `PW_CHANNEL=msedge`) | `69/69` aprobadas |
+| Portada y las 5 herramientas de PDF que cambiaron, a 320, 390 y 768 px | Ninguna se sale de la pantalla |
+
+**Corregido:** Unir y Dividir PDF podían dejar escondidas en el archivo nuevo las páginas que se quitaban, si el PDF tenía enlaces internos o formularios.
+
+**No probado:** celulares reales, Safari, Chrome y Firefox. El toque y el celular se simularon en Edge.
 
 ---
 

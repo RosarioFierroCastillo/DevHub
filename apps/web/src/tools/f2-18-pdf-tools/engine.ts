@@ -1,5 +1,5 @@
 import { zipSync } from 'fflate';
-import { PDFDocument, PDFName, PDFSignature, StandardFonts, type PDFPage } from 'pdf-lib';
+import { PDFArray, PDFDict, PDFDocument, PDFName, PDFNumber, PDFRef, PDFSignature, StandardFonts, type PDFObject, type PDFPage } from 'pdf-lib';
 import { fail, ok, type ToolResult } from '@/core/contracts';
 import { imageSize, sniffType } from '@/core/files/binary';
 import { reencodeImage } from '@/core/files/canvas';
@@ -47,6 +47,62 @@ export function pdfWarnings(p: LoadedPdf, name: string, tr: Tr): string[] {
   ];
 }
 
+interface PageLink {
+  /** Position of the link among the notes of its page */
+  at: number;
+  target: number;
+  view: PDFObject[];
+}
+const detached = new WeakMap<PDFDocument, PageLink[][]>();
+
+/**
+ * pdf-lib copies everything a page points to, and links and form fields point to other pages:
+ * a page left out would stay hidden inside the new file. Those references are cut and the links noted.
+ */
+function detachPages(src: PDFDocument): PageLink[][] {
+  const known = detached.get(src);
+  if (known) return known;
+  const pages = src.getPages();
+  const numbers = new Map<PDFObject, number>(pages.map((p, i) => [p.ref, i]));
+  const links = pages.map(({ node }) => {
+    const found: PageLink[] = [];
+    node.delete(PDFName.of('B'));
+    const notes = node.lookup(PDFName.of('Annots'));
+    if (!(notes instanceof PDFArray)) return found;
+    for (let at = 0; at < notes.size(); at++) {
+      const note = notes.lookup(at);
+      if (!(note instanceof PDFDict)) continue;
+      note.delete(PDFName.of('P'));
+      const action = note.lookup(PDFName.of('A'));
+      const jump = action instanceof PDFDict && action.lookup(PDFName.of('S')) === PDFName.of('GoTo');
+      const dest = jump ? action.lookup(PDFName.of('D')) : note.lookup(PDFName.of('Dest'));
+      const page = dest instanceof PDFArray && dest.size() > 0 ? dest.get(0) : null;
+      if (!(dest instanceof PDFArray) || !(page instanceof PDFRef)) continue;
+      note.delete(PDFName.of('Dest'));
+      if (jump) note.delete(PDFName.of('A'));
+      const target = numbers.get(page);
+      if (target !== undefined) found.push({ at, target, view: dest.asArray().slice(1).filter((o) => o instanceof PDFName || o instanceof PDFNumber) });
+    }
+    return found;
+  });
+  detached.set(src, links);
+  return links;
+}
+
+/** Copies pages into another document, without bringing along the ones left out */
+export async function copyPages(out: PDFDocument, src: PDFDocument, indexes: number[]): Promise<PDFPage[]> {
+  const links = detachPages(src);
+  const made = await out.copyPages(src, indexes);
+  indexes.forEach((from, i) => {
+    for (const { at, target, view } of links[from]!) {
+      const page = made[indexes.indexOf(target)];
+      const note = made[i]!.node.lookupMaybe(PDFName.of('Annots'), PDFArray)?.lookup(at);
+      if (page && note instanceof PDFDict) note.set(PDFName.of('Dest'), out.context.obj([page.ref, ...(view.length ? view : [PDFName.of('Fit')])]));
+    }
+  });
+  return made;
+}
+
 const pdfFile = async (doc: PDFDocument, name: string): Promise<OutputFile> => ({ name, bytes: await doc.save(), mime: PDF_MIME });
 
 export async function mergePdfs(files: InputFile[], signal?: AbortSignal, tr: Tr = ES): Promise<ToolResult<{ file: OutputFile; pages: number }>> {
@@ -58,7 +114,7 @@ export async function mergePdfs(files: InputFile[], signal?: AbortSignal, tr: Tr
     const src = await loadPdf(f, tr);
     if (!src.ok) return src;
     warnings.push(...pdfWarnings(src.data, f.name, tr));
-    for (const p of await out.copyPages(src.data.doc, src.data.doc.getPageIndices())) out.addPage(p);
+    for (const p of await copyPages(out, src.data.doc, src.data.doc.getPageIndices())) out.addPage(p);
   }
   return ok({ file: await pdfFile(out, 'unido.pdf'), pages: out.getPageCount() }, warnings);
 }
@@ -96,7 +152,7 @@ export async function splitPdf(file: InputFile | undefined, mode: SplitMode, ran
   for (const [i, g] of groups.entries()) {
     if (signal?.aborted) return fail('CANCELLED', tr('Operación cancelada.', 'Operation cancelled.'));
     const doc = await PDFDocument.create();
-    for (const p of await doc.copyPages(src.data.doc, g)) doc.addPage(p);
+    for (const p of await copyPages(doc, src.data.doc, g)) doc.addPage(p);
     outputs.push(await pdfFile(doc, groups.length === 1 ? `${base}-paginas.pdf` : `${base}-${String(i + 1).padStart(digits, '0')}.pdf`));
   }
   const warnings = pdfWarnings(src.data, file.name, tr);
