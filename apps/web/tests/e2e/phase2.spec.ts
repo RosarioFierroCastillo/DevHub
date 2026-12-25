@@ -5,19 +5,9 @@ import { extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 import { samplePng } from '../../src/core/files/binary';
+import { watchProblems, withCsp } from './csp';
 import { phase2Tools } from '../../src/tools/phase2';
 import { phase3Tools } from '../../src/tools/phase3';
-
-// The same policy that production sends, so a library that breaks it is caught here
-const csp = /Content-Security-Policy "([^"]+)"/.exec(readFileSync(new URL('../../../../infra/Caddyfile', import.meta.url), 'utf8'))![1]!;
-
-async function withCsp(page: Page): Promise<void> {
-  await page.route((url) => !/\.\w+$/.test(url.pathname), async (route) => {
-    if (route.request().resourceType() !== 'document') return route.continue();
-    const response = await route.fetch();
-    await route.fulfill({ response, headers: { ...response.headers(), 'content-security-policy': csp } });
-  });
-}
 
 test.describe('Phase 2 and 3 tools under the production policy', () => {
   test.use({ serviceWorkers: 'block' });
@@ -26,10 +16,7 @@ test.describe('Phase 2 and 3 tools under the production policy', () => {
     test(`every tool completes its sample in both languages (${g + 1}/${GROUPS})`, async ({ page }) => {
       test.setTimeout(90_000);
       await withCsp(page);
-      const problems: string[] = [];
-      page.on('pageerror', (e) => problems.push(e.message));
-      page.on('console', (m) => m.type() === 'error' && problems.push(m.text()));
-      page.on('request', (r) => /^(blob|data):/.test(r.url()) || r.url().startsWith('http://127.0.0.1:4173/') || problems.push(`external: ${r.url()}`));
+      const problems = watchProblems(page);
       for (const { manifest, definition } of [...phase2Tools, ...phase3Tools].filter((t) => t.manifest.execution === 'local').filter((_, i) => i % GROUPS === g)) {
         await test.step(manifest.id, async () => {
           await page.goto(`/herramientas/${manifest.slug}`);
@@ -110,12 +97,15 @@ test.describe('F2-27 offline app', () => {
     await context.setOffline(true);
     await page.goto('/');
     await expect(page.getByTestId('tool-card-F1-01')).toBeVisible();
-    await expect(page.getByTestId('brand-name')).toHaveText('Utilerías TI');
+    await expect(page.getByTestId('brand-name')).toHaveText('Toolix');
     for (const [slug, id] of [['minificador', 'f2-14b'], ['unir-pdf', 'f2-18a']] as const) {
       await page.goto(`/herramientas/${slug}`);
       await page.getByTestId('btn-load-sample').click();
       await expect(page.getByTestId(`${id}-output`)).toBeVisible({ timeout: 15_000 });
     }
+    await page.goto('/herramientas/editar-pdf');
+    await page.getByTestId('btn-load-sample').click();
+    await expect(page.locator('canvas[data-ready]')).toHaveCount(1);
   });
 
   test('caches only application files, never input or API responses', async ({ page }) => {

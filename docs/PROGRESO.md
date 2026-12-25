@@ -1,6 +1,6 @@
 # Registro de Progreso y Evidencia — Plataforma de Utilerías TI
 
-**Fases activas en la web:** 1, 2 y 3 (85 herramientas locales).  
+**Fases activas en la web:** 1, 2 y 3 (88 herramientas locales).  
 **Construidas y apagadas:** `F3-01` a `F3-04` (herramientas de red en servidor). Falta ensayar su aislamiento en Docker.  
 **Autorización:** el 2026-12-24, `Gus05Aguilar` informó que el responsable y él autorizaron completar los pendientes. Falta que el responsable actualice la fase activa en `AGENTS.md`.  
 **IA en producción:** Prohibida y verificada como ausente (`0` dependencias / `0` endpoints de IA).
@@ -140,6 +140,9 @@ La especificación (8.1) también exige aislamiento de red, y eso solo se puede 
 | `F2-25D` | Calculadora de intervalos | `/herramientas/calculadora-intervalos` | `f2-25-date-calculators/` | Completado |
 | `F2-26` | Concurrencia avanzada | `/herramientas/concurrencia-avanzada` | `f2-26-advanced-concurrency/` | Completado |
 | `F2-27` | App y uso sin conexión | `/herramientas/app-sin-conexion` | `f2-27-offline-app/` | Completado |
+| `F2-28` | Editar PDF | `/herramientas/editar-pdf` | `f2-28-pdf-editor/` | Completado (agregada) |
+| `F2-29` | Extraer audio de un video | `/herramientas/extraer-audio` | `f2-29-audio-extract/`, `core/media/` | Completado (agregada) |
+| `F2-30` | Unir audios | `/herramientas/unir-audios` | `f2-30-audio-merge/`, `core/media/` | Completado (agregada) |
 
 ### 3.6 Matriz de Fase 3
 
@@ -165,6 +168,23 @@ La especificación (8.1) también exige aislamiento de red, y eso solo se puede 
 | `F3-02` | Consulta DNS | `/herramientas/consulta-dns` | `f3-02-dns-lookup/`, `network/` | Construida, apagada |
 | `F3-03` | Verificador de sitios | `/herramientas/verificador-sitios` | `f3-03-site-checker/`, `network/` | Construida, apagada |
 | `F3-04` | Verificador TLS/SSL | `/herramientas/verificador-tls` | `f3-04-tls-checker/`, `network/` | Construida, apagada |
+
+---
+
+### 3.7 Toolix: nombre, portada, PDF y audio (rama `toolix`, 2026-12-24)
+
+Cambios pedidos por `Gus05Aguilar`, fuera de la especificación original. Detalle en el [ADR 0009](decisions/0009-toolix-media-and-pdf-editor.md).
+
+| Revisión (Windows 11, Node 26, Microsoft Edge) | Resultado |
+|---|---|
+| `npm run lint`, `npm run typecheck`, `npm run build` | Sin errores |
+| `npm run test:run` | `67` archivos, `505` pruebas aprobadas |
+| `npm run test:e2e` (con `PW_CHANNEL=msedge`) | `32/32` aprobadas |
+| Audio con archivos creados con FFmpeg | MP4, MOV, MKV, WebM y TS se convirtieron a MP3, M4A, WAV y FLAC. WAV y FLAC conservaron cada muestra del original (mismo MD5) |
+| PDF editado | Abierto en el lector de Edge, con y sin formulario fijo |
+| `npm audit` | Los mismos 2 avisos altos en `jsdom` (solo desarrollo) |
+
+**No probado:** Chrome, Firefox, Safari y celulares reales; lectores de pantalla; imágenes JBIG2 dentro de un PDF; disponibilidad legal del nombre Toolix.
 
 ---
 

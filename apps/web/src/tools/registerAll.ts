@@ -2,6 +2,9 @@ import { registerTool } from '@/tools/registry';
 import { phase2Tools } from '@/tools/phase2';
 import { phase3Tools } from '@/tools/phase3';
 import { f227Tool } from '@/tools/f2-27-offline-app';
+import { f228Tool } from '@/tools/f2-28-pdf-editor';
+import { f229Tool } from '@/tools/f2-29-audio-extract';
+import { f230Tool } from '@/tools/f2-30-audio-merge';
 import { f311Tool } from '@/tools/f3-11-workflows';
 import { f101Tool } from '@/tools/f1-01-sql-in-generator';
 import { f102Tool } from '@/tools/f1-02-list-comparator';
@@ -51,7 +54,7 @@ export function registerAllTools(): void {
     f120Tool,
   ];
 
-  for (const tool of [...phase1Tools, ...phase2Tools, f227Tool, ...phase3Tools, f311Tool]) {
+  for (const tool of [...phase1Tools, ...phase2Tools, f227Tool, f228Tool, f229Tool, f230Tool, ...phase3Tools, f311Tool]) {
     registerTool(tool);
   }
 }

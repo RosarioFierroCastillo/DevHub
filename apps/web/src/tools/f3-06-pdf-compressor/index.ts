@@ -3,7 +3,7 @@ import { defineSchemaTool, fileFrom, mapResult } from '@/core/schema/schemaTool'
 import type { PdfProfile } from './engine';
 
 export const f306Tool = defineSchemaTool({
-  id: 'F3-06', slug: 'compresor-pdf', category: 'ops-diagnostics', phase: 3, mode: 'manual',
+  id: 'F3-06', slug: 'compresor-pdf', category: 'pdf', phase: 3, mode: 'manual',
   title: ['Compresor de PDF', 'PDF compressor'],
   description: ['Reduce el tamaño de un PDF en tu navegador y compara el antes y el después.', 'Reduces PDF size in your browser and compares before and after.'],
   keywords: ['pdf', 'comprimir', 'reducir', 'tamaño', 'compress'],

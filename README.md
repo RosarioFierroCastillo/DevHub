@@ -1,4 +1,4 @@
-# Plataforma Modular de Utilerías TI
+# Toolix
 
 Aplicación web modular, determinista y autocontenida para resolver en segundos tareas técnicas recurrentes de desarrollo, bases de datos, soporte, infraestructura, QA y análisis de sistemas, **sin registro obligatorio, sin dependencia de redes empresariales y sin inteligencia artificial operativa**.
 
@@ -9,7 +9,7 @@ Aplicación web modular, determinista y autocontenida para resolver en segundos 
 ## Principios Arquitectónicos
 
 - **Cero IA en ejecución:** Todas las herramientas operan mediante algoritmos deterministas, autómatas, parsers estrictos, plantillas parametrizadas y bibliotecas convencionales auditadas (con excepción explícita de CSPRNG del sistema para secretos y UUID v4).
-- **Privacidad Local-First:** Las 85 herramientas actuales procesan íntegramente en el navegador (`execution: 'local'`). Ningún texto, archivo, consulta SQL, log o contraseña se transmite al servidor ni se almacena en `localStorage` o PostgreSQL.
+- **Privacidad Local-First:** Las 88 herramientas actuales procesan íntegramente en el navegador (`execution: 'local'`). Ningún texto, archivo, consulta SQL, log o contraseña se transmite al servidor ni se almacena en `localStorage` o PostgreSQL.
 - **Identidad Comercial 100% Configurable (White-Label):** Nombre, eslogan, logotipos, enlaces legales, idiomas y paletas claro/oscuro se cargan en tiempo de ejecución desde `apps/web/public/config/brand.json` validado con esquema y contraste WCAG 2.1 AA. En Docker se monta como volumen de solo lectura (`:ro`) para cambiar marca sin recompilar.
 - **Uso sin conexión:** Después de la primera visita, las herramientas funcionan sin internet y la página se puede instalar como aplicación (`F2-27`).
 - **Persistencia Mínima en PostgreSQL:** El backend ASP.NET Core 8.0 LTS (`/api/v1`) y PostgreSQL 16 almacenan únicamente metadatos operativos no sensibles (`app_settings` y `tool_metadata`) y exponen sondas `/health/live` y `/health/ready`.
@@ -54,7 +54,7 @@ Aplicación web modular, determinista y autocontenida para resolver en segundos 
 | `F1-20` | Reparador de CSV | `/herramientas/reparador-csv` | Listas, Tablas y CSV |
 
 
-## Catálogo de Fase 2 (49 utilerías locales)
+## Catálogo de Fase 2 (52 utilerías locales)
 
 | ID | Herramienta | Ruta directa | Categoría |
 |---|---|---|---|
@@ -89,10 +89,10 @@ Aplicación web modular, determinista y autocontenida para resolver en segundos 
 | `F2-16C` | Diccionario de puertos | `/herramientas/diccionario-puertos` | Comandos y Diagnóstico |
 | `F2-17A` | Diccionario de códigos HTTP | `/herramientas/diccionario-http` | Comandos y Diagnóstico |
 | `F2-17B` | Comandos ampliados de Windows | `/herramientas/comandos-ampliados` | Comandos y Diagnóstico |
-| `F2-18A` | Unir PDF | `/herramientas/unir-pdf` | Comandos y Diagnóstico |
-| `F2-18B` | Dividir PDF | `/herramientas/dividir-pdf` | Comandos y Diagnóstico |
-| `F2-18C` | Imagen a PDF | `/herramientas/imagen-a-pdf` | Comandos y Diagnóstico |
-| `F2-19` | Conversor y compresor de imágenes | `/herramientas/conversor-imagenes` | Comandos y Diagnóstico |
+| `F2-18A` | Unir PDF | `/herramientas/unir-pdf` | PDF |
+| `F2-18B` | Dividir PDF | `/herramientas/dividir-pdf` | PDF |
+| `F2-18C` | Imagen a PDF | `/herramientas/imagen-a-pdf` | Imágenes |
+| `F2-19` | Conversor y compresor de imágenes | `/herramientas/conversor-imagenes` | Imágenes |
 | `F2-20A` | Renombrador masivo | `/herramientas/renombrador-masivo` | Comandos y Diagnóstico |
 | `F2-20B` | Comparador de archivos | `/herramientas/comparar-archivos` | Comandos y Diagnóstico |
 | `F2-20C` | Visor de metadatos | `/herramientas/metadatos-archivos` | Comandos y Diagnóstico |
@@ -107,13 +107,18 @@ Aplicación web modular, determinista y autocontenida para resolver en segundos 
 | `F2-25D` | Calculadora de intervalos | `/herramientas/calculadora-intervalos` | Tiempo y Calculadoras |
 | `F2-26` | Concurrencia avanzada | `/herramientas/concurrencia-avanzada` | Tiempo y Calculadoras |
 | `F2-27` | App y uso sin conexión | `/herramientas/app-sin-conexion` | Comandos y Diagnóstico |
+| `F2-28` | Editar PDF | `/herramientas/editar-pdf` | PDF |
+| `F2-29` | Extraer audio de un video | `/herramientas/extraer-audio` | Audio |
+| `F2-30` | Unir audios | `/herramientas/unir-audios` | Audio |
+
+> `F2-28` a `F2-30` no están en la especificación original. Se agregaron a petición de `Gus05Aguilar` ([ADR 0009](docs/decisions/0009-toolix-media-and-pdf-editor.md)).
 
 ## Catálogo de Fase 3 (16 utilerías locales)
 
 | ID | Herramienta | Ruta directa | Categoría |
 |---|---|---|---|
 | `F3-05` | Analizador de certificados | `/herramientas/analizador-certificados` | Codificación y Seguridad |
-| `F3-06` | Compresor de PDF | `/herramientas/compresor-pdf` | Comandos y Diagnóstico |
+| `F3-06` | Compresor de PDF | `/herramientas/compresor-pdf` | PDF |
 | `F3-07A` | Anonimizador de datos | `/herramientas/anonimizador` | Texto, Código y Formatos |
 | `F3-07B` | Limpiador de logs | `/herramientas/limpiador-logs` | Comandos y Diagnóstico |
 | `F3-08` | Cifrador de archivos | `/herramientas/cifrador-archivos` | Codificación y Seguridad |

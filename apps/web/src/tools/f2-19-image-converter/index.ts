@@ -3,7 +3,7 @@ import { defineSchemaTool, fileFrom, mapResult } from '@/core/schema/schemaTool'
 import type { ImageFormat } from './engine';
 
 export const f219Tool = defineSchemaTool({
-  id: 'F2-19', slug: 'conversor-imagenes', category: 'ops-diagnostics', phase: 2, mode: 'manual', browserOnly: true,
+  id: 'F2-19', slug: 'conversor-imagenes', category: 'image', phase: 2, mode: 'manual', browserOnly: true,
   title: ['Conversor y compresor de imágenes', 'Image converter and compressor'],
   description: ['Convierte y reduce imágenes PNG, JPG y WebP con vista previa, sin subirlas.', 'Converts and shrinks PNG, JPG and WebP images with preview, without uploading them.'],
   keywords: ['imagen', 'comprimir', 'png', 'jpg', 'webp', 'redimensionar', 'resize'],

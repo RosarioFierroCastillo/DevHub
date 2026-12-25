@@ -10,8 +10,9 @@ import {
   findToolById,
   getAllRegisteredTools,
 } from '@/tools/registry';
-import ExecutionBadge from '@/components/tool/ExecutionBadge.vue';
-import { Search, Star, Clock, ArrowRight } from '@lucide/vue';
+import ToolCard from '@/components/catalog/ToolCard.vue';
+import { CATEGORY_ICONS } from '@/components/catalog/icons';
+import { Search, Star, Clock } from '@lucide/vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -51,6 +52,28 @@ const filteredTools = computed(() =>
   })
 );
 
+const isFiltered = computed(() => searchQuery.value.trim() !== '' || selectedCategory.value !== 'all');
+
+/** Catalog split by category, in menu order, without empty groups */
+const groups = computed(() =>
+  CATEGORY_ORDER.map((id) => ({
+    id,
+    tools: filteredTools.value.filter((tool) => tool.manifest.category === id),
+  })).filter((group) => group.tools.length > 0)
+);
+
+/** The menu keeps its counts while searching or filtering, so it never jumps around */
+const menu = computed(() =>
+  CATEGORY_ORDER.map((id) => ({
+    id,
+    count: getAllRegisteredTools().filter(
+      ({ manifest }) => manifest.category === id && store.isToolEnabled(manifest.id, manifest.phase)
+    ).length,
+  })).filter((entry) => entry.count > 0)
+);
+
+const count = (key: string, n: number) => t(n === 1 ? `${key}One` : key, { count: n });
+
 const favoriteTools = computed(() =>
   store.favorites
     .map((id) => findToolById(id))
@@ -82,27 +105,18 @@ watch(
 </script>
 
 <template>
-  <div class="space-y-8">
-    <!-- Hero & Search -->
-    <section class="panel-card p-6 space-y-4">
-      <div class="space-y-2">
-        <span
-          class="inline-block text-xs font-semibold px-2.5 py-1 rounded-brand bg-primary/10 text-primary border border-primary/30"
-        >
-          {{ t('home.heroBadge') }}
-        </span>
-        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-text">
+  <div class="space-y-10">
+    <section class="space-y-6 pt-2 sm:pt-6">
+      <div class="max-w-3xl space-y-3">
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-text text-balance">
           {{ t('home.heroTitle') }}
         </h1>
-        <p class="text-sm text-muted">
-          {{ t('home.toolsCount', { count: filteredTools.length }) }}
-        </p>
+        <p class="text-base text-muted text-pretty">{{ t('home.heroText') }}</p>
       </div>
 
-      <!-- Inline Search Input -->
-      <div class="relative">
+      <div class="relative max-w-3xl">
         <Search
-          class="w-5 h-5 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+          class="w-5 h-5 text-muted absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
           aria-hidden="true"
         />
         <input
@@ -111,164 +125,90 @@ watch(
           data-testid="catalog-search-input"
           :placeholder="t('nav.searchPlaceholder')"
           :aria-label="t('nav.openSearch')"
-          class="input-control pl-11 py-2.5 text-sm"
+          class="input-control pl-12 py-3.5 text-base"
         />
       </div>
 
-      <!-- Mobile/Quick Category Pills -->
-      <div class="flex flex-wrap gap-2">
+      <nav
+        class="grid grid-cols-3 lg:grid-cols-9 gap-2 sm:gap-3"
+        :aria-label="t('nav.categories')"
+      >
         <button
+          v-for="entry in menu"
+          :key="entry.id"
           type="button"
-          class="px-3 py-1.5 text-xs font-medium rounded-brand border transition-colors"
-          :class="
-            selectedCategory === 'all'
-              ? 'bg-primary text-background border-primary'
-              : 'bg-background text-text border-border hover:border-primary'
-          "
-          @click="selectCategory('all')"
+          class="category-tile"
+          :style="{ '--cat': `var(--cat-${entry.id})` }"
+          :aria-pressed="selectedCategory === entry.id"
+          :data-testid="`category-tile-${entry.id}`"
+          @click="selectCategory(selectedCategory === entry.id ? 'all' : entry.id)"
         >
-          {{ t('nav.allTools') }}
+          <span class="category-tile__icon">
+            <component :is="CATEGORY_ICONS[entry.id]" class="w-5 h-5" aria-hidden="true" />
+          </span>
+          <span class="text-[0.8125rem] font-semibold leading-tight">{{ t(`cat.${entry.id}`) }}</span>
+          <span class="category-tile__count">{{ count('home.categoryCount', entry.count) }}</span>
         </button>
-
-        <button
-          v-for="cat in CATEGORY_ORDER"
-          :key="cat"
-          type="button"
-          class="px-3 py-1.5 text-xs font-medium rounded-brand border transition-colors"
-          :class="
-            selectedCategory === cat
-              ? 'bg-primary text-background border-primary'
-              : 'bg-background text-text border-border hover:border-primary'
-          "
-          @click="selectCategory(cat)"
-        >
-          {{ t(`cat.${cat}`) }}
-        </button>
-      </div>
+      </nav>
     </section>
 
-    <!-- Favorites & Recents row (shown when no active filter query) -->
     <section
-      v-if="!searchQuery.trim() && selectedCategory === 'all' && (favoriteTools.length > 0 || recentTools.length > 0)"
-      class="grid grid-cols-1 md:grid-cols-2 gap-4"
+      v-if="!isFiltered && (favoriteTools.length > 0 || recentTools.length > 0)"
+      class="grid grid-cols-1 md:grid-cols-2 gap-6"
     >
-      <!-- Favorites -->
-      <div class="panel-card p-4 space-y-3" data-testid="favorites-section">
-        <h2 class="text-xs font-semibold uppercase tracking-wider text-muted flex items-center gap-1.5">
-          <Star class="w-3.5 h-3.5 text-warning fill-warning" aria-hidden="true" />
+      <div v-if="favoriteTools.length > 0" class="space-y-3" data-testid="favorites-section">
+        <h2 class="text-sm font-semibold text-text flex items-center gap-2">
+          <Star class="w-4 h-4 text-warning fill-warning" aria-hidden="true" />
           <span>{{ t('nav.favorites') }}</span>
         </h2>
-        <div v-if="favoriteTools.length > 0" class="flex flex-wrap gap-2">
+        <div class="flex flex-wrap gap-2">
           <RouterLink
             v-for="fav in favoriteTools"
             :key="fav.manifest.id"
             :to="`/herramientas/${fav.manifest.slug}`"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-brand border border-border bg-background hover:border-primary text-text transition-colors"
+            class="tool-chip"
+            :style="{ '--cat': `var(--cat-${fav.manifest.category})` }"
           >
-            <span class="font-mono text-muted">{{ fav.manifest.id }}</span>
-            <span>{{ t(fav.manifest.titleKey) }}</span>
+            {{ t(fav.manifest.titleKey) }}
           </RouterLink>
         </div>
-        <p v-else class="text-xs text-muted">{{ t('home.favoritesEmpty') }}</p>
       </div>
 
-      <!-- Recents -->
-      <div class="panel-card p-4 space-y-3" data-testid="recents-section">
-        <h2 class="text-xs font-semibold uppercase tracking-wider text-muted flex items-center gap-1.5">
-          <Clock class="w-3.5 h-3.5 text-accent" aria-hidden="true" />
+      <div v-if="recentTools.length > 0" class="space-y-3" data-testid="recents-section">
+        <h2 class="text-sm font-semibold text-text flex items-center gap-2">
+          <Clock class="w-4 h-4 text-accent" aria-hidden="true" />
           <span>{{ t('nav.recents') }}</span>
         </h2>
-        <div v-if="recentTools.length > 0" class="flex flex-wrap gap-2">
+        <div class="flex flex-wrap gap-2">
           <RouterLink
             v-for="rec in recentTools"
             :key="rec.tool.manifest.id"
             :to="`/herramientas/${rec.tool.manifest.slug}`"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-brand border border-border bg-background hover:border-primary text-text transition-colors"
+            class="tool-chip"
+            :style="{ '--cat': `var(--cat-${rec.tool.manifest.category})` }"
           >
-            <span class="font-mono text-muted">{{ rec.tool.manifest.id }}</span>
-            <span>{{ t(rec.tool.manifest.titleKey) }}</span>
+            {{ t(rec.tool.manifest.titleKey) }}
           </RouterLink>
         </div>
-        <p v-else class="text-xs text-muted">{{ t('home.recentsEmpty') }}</p>
       </div>
     </section>
 
-    <!-- Tool Cards Grid -->
-    <section v-if="filteredTools.length > 0">
-      <div
-        class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4"
-        data-testid="catalog-grid"
-      >
-        <div
-          v-for="item in filteredTools"
-          :key="item.manifest.id"
-          :data-testid="`tool-card-${item.manifest.id}`"
-          class="panel-card p-5 flex flex-col justify-between gap-4 hover:border-primary transition-colors group"
-        >
-          <div class="space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span
-                  class="font-mono text-xs px-2 py-0.5 rounded-brand border border-border bg-background text-muted"
-                >
-                  {{ item.manifest.id }}
-                </span>
-                <ExecutionBadge :mode="item.manifest.execution" />
-              </div>
+    <div v-if="groups.length > 0" class="space-y-10" data-testid="catalog-grid">
+      <div class="flex flex-wrap items-center justify-between gap-2 -mb-4 text-sm text-muted">
+        <p role="status">{{ count('home.toolsCount', filteredTools.length) }}</p>
+        <button v-if="isFiltered" type="button" class="btn-secondary text-xs" data-testid="btn-show-all" @click="clearFilters">
+          {{ t('home.showAll') }}
+        </button>
+      </div>
 
-              <button
-                type="button"
-                class="p-1.5 rounded-brand hover:bg-background transition-colors"
-                :aria-pressed="store.isFavorite(item.manifest.id)"
-                :aria-label="
-                  store.isFavorite(item.manifest.id)
-                    ? t('home.favoriteRemove')
-                    : t('home.favoriteAdd')
-                "
-                :data-testid="`fav-btn-${item.manifest.id}`"
-                @click="store.toggleFavorite(item.manifest.id)"
-              >
-                <Star
-                  class="w-4 h-4"
-                  :class="
-                    store.isFavorite(item.manifest.id)
-                      ? 'fill-warning text-warning'
-                      : 'text-muted'
-                  "
-                  aria-hidden="true"
-                />
-              </button>
-            </div>
-
-            <RouterLink
-              :to="`/herramientas/${item.manifest.slug}`"
-              class="block space-y-1 focus:outline-none"
-            >
-              <h3 class="text-base font-bold text-text group-hover:text-primary transition-colors">
-                {{ t(item.manifest.titleKey) }}
-              </h3>
-              <p class="text-xs sm:text-sm text-muted line-clamp-2">
-                {{ t(item.manifest.descriptionKey) }}
-              </p>
-            </RouterLink>
-          </div>
-
-          <div class="flex items-center justify-between pt-2 border-t border-border/60 text-xs">
-            <span class="text-muted">{{ t(`cat.${item.manifest.category}`) }}</span>
-            <RouterLink
-              :to="`/herramientas/${item.manifest.slug}`"
-              :data-testid="`open-tool-${item.manifest.id}`"
-              class="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
-            >
-              <span>{{ t('home.openTool') }}</span>
-              <ArrowRight class="w-3.5 h-3.5" aria-hidden="true" />
-            </RouterLink>
-          </div>
+      <section v-for="group in groups" :key="group.id" class="space-y-4" :aria-labelledby="`group-${group.id}`">
+        <h2 :id="`group-${group.id}`" class="text-xl font-bold text-text">{{ t(`cat.${group.id}`) }}</h2>
+        <div class="tool-grid">
+          <ToolCard v-for="item in group.tools" :key="item.manifest.id" :manifest="item.manifest" />
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
 
-    <!-- Empty search state -->
     <section v-else class="panel-card p-10 text-center space-y-3">
       <p class="text-sm text-muted">{{ t('home.searchEmpty') }}</p>
       <button type="button" class="btn-secondary text-xs" @click="clearFilters">
@@ -277,3 +217,89 @@ watch(
     </section>
   </div>
 </template>
+
+<style scoped>
+.tool-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: 1rem;
+}
+
+.category-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0.75rem;
+  text-align: left;
+  overflow-wrap: anywhere;
+  color: var(--color-text);
+  background-color: color-mix(in srgb, var(--cat) 13%, var(--color-surface));
+  border-radius: calc(var(--radius-base) * 1.5);
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.category-tile__icon {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  color: white;
+  background-color: var(--cat);
+  border-radius: var(--radius-base);
+  transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.category-tile__count {
+  margin-top: auto;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: var(--color-muted);
+}
+
+.category-tile:hover {
+  background-color: color-mix(in srgb, var(--cat) 24%, var(--color-surface));
+}
+
+.category-tile:hover .category-tile__icon {
+  transform: rotate(-8deg) scale(1.06);
+}
+
+.category-tile[aria-pressed='true'] {
+  color: white;
+  background-color: var(--cat);
+}
+
+.category-tile[aria-pressed='true'] .category-tile__icon {
+  color: var(--cat);
+  background-color: white;
+}
+
+.category-tile[aria-pressed='true'] .category-tile__count {
+  color: white;
+}
+
+.tool-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.375rem 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-text);
+  background-color: color-mix(in srgb, var(--cat) 13%, var(--color-surface));
+  border-radius: 999px;
+  transition: background-color 150ms ease;
+}
+
+.tool-chip:hover {
+  background-color: color-mix(in srgb, var(--cat) 26%, var(--color-surface));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .category-tile,
+  .category-tile__icon {
+    transition: none;
+  }
+}
+</style>

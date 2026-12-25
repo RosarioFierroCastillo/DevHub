@@ -23,6 +23,8 @@
 | Archivos `.xlsx` descomprimidos (anti-ZIP-bomb) | `60 MiB` descomprimido / máx. `256` entradas ZIP | Inspeccionado en el filtro previo de `fflate.unzipSync` antes de asignar memoria |
 | Filas SQL generadas (`IN`, `INSERT`, `UPDATE`) | `50,000` filas (`MAX_SQL_ROWS`) | Validado antes de emitir script; advierte lotes >1,000 ítems |
 | Expresiones regulares (`F1-16`) | `1,000 ms` de presupuesto CPU | Ejecutado en Web Worker aislado con `worker.terminate()` al expirar |
+| Video y audio (`F2-29`, `F2-30`) | `4 GiB` por archivo; `1 GiB` de resultado en WAV o FLAC | Se leen por partes desde el disco, sin cargarlos completos en memoria |
+| PDF en el editor (`F2-28`) | `100 MiB` | Validado en la vista |
 | Generación CSPRNG en lote (`F1-13`, `F1-14`) | `5,000` GUIDs / `500` contraseñas | Validado en motor local |
 
 ---
@@ -40,6 +42,7 @@
 
 - **HTML generado (`F3-17`):** Markdown se limpia con DOMPurify y una lista corta de etiquetas; las imágenes externas se reemplazan por su descripción. La vista previa usa un `iframe` con `sandbox=""`, sin scripts.
 - **Documentos de Office (`F3-15`):** solo se descomprimen las partes de texto, con máximo de 60 MiB y 5,000 entradas. Nunca se leen macros ni objetos incrustados.
+- **Tapar en un PDF (`F2-28`):** dibuja un rectángulo encima; el contenido original sigue dentro del archivo. La pantalla lo advierte. No es un borrado de datos confidenciales.
 - **Cifrado de archivos (`F3-08`):** AES-256-GCM y PBKDF2 mediante Web Crypto. Formato en el [ADR 0007](decisions/0007-file-encryption-format.md). Pendiente de revisión independiente.
 - **Comandos (`F2-17`, `F3-10`):** solo generan texto. Las operaciones que borran o sincronizan salen en modo de simulación.
 - **Flujos (`F3-11`):** las recetas solo pueden nombrar pasos existentes con opciones validadas; no contienen código ni los textos del usuario.
@@ -52,7 +55,7 @@
 ## 4. Cabeceras HTTP, Contenedores y Base de Datos
 
 - **Content-Security-Policy (Caddy):**
-  `default-src 'self'; script-src 'self'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'`
+  `default-src 'self'; script-src 'self'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'`
 - **Cabeceras Adicionales:** `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` restrictiva y ocultamiento de cabecera `Server`.
 - **Aislamiento Docker y PostgreSQL:**
   - Contenedores `web` (`UID 10001`) y `api` (`$APP_UID`) se ejecutan sin privilegios `root` y con `no-new-privileges:true`.

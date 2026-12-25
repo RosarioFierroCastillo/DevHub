@@ -24,3 +24,9 @@
 - **Evidencia:** `eslint` y `vue-tsc` sin errores; `474/474` pruebas unitarias; `24/24` pruebas de navegador en Edge; `148/148` pruebas del API en Windows.
 - **Sin ejecutar:** Docker, PostgreSQL y VPS.
 - **Por atender:** `npm audit` reporta 2 avisos altos en `jsdom` (solo desarrollo), que harán fallar el CI.
+
+## Toolix (2026-12-24, rama `toolix`)
+
+- **Agregado a petición de `Gus05Aguilar`:** nombre Toolix, portada con tarjetas por categoría, `F2-28` Editar PDF, `F2-29` Extraer audio y `F2-30` Unir audios.
+- **Evidencia:** `eslint` y `vue-tsc` sin errores; `505/505` pruebas unitarias; `32/32` pruebas de navegador en Edge.
+- **Por atender:** revisar que el nombre esté disponible y la licencia LGPL de `lamejs` si el sitio se distribuye (ADR 0009).

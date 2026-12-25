@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "brand": {
-    "name": "Utilerías TI",
-    "shortName": "TI Tools",
+    "name": "Toolix",
+    "shortName": "Toolix",
     "tagline": "Herramientas para resolver tareas cotidianas",
     "logoUrl": "/branding/logo.svg",
     "faviconUrl": "/branding/favicon.svg",
@@ -34,6 +34,17 @@
       "success": "#86efac",
       "warning": "#fde047",
       "danger": "#fca5a5"
+    },
+    "categories": {
+      "pdf": "#c0342b",
+      "image": "#b0337a",
+      "audio": "#7c3fb8",
+      "sql-data": "#2459c4",
+      "lists-tables": "#12774f",
+      "text-code": "#0b6f86",
+      "encoding-crypto": "#8f5a00",
+      "time-calc": "#b0470f",
+      "ops-diagnostics": "#465468"
     },
     "fontFamily": "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
     "radius": "8px",

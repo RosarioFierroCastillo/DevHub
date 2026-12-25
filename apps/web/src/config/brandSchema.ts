@@ -1,4 +1,4 @@
-import type { SupportedLocale } from '@/core/contracts';
+import type { SupportedLocale, ToolCategory } from '@/core/contracts';
 
 export interface ThemePalette {
   primary: string;
@@ -30,6 +30,8 @@ export interface BrandConfig {
   theme: {
     light: ThemePalette;
     dark: ThemePalette;
+    /** One background per catalog category. White text goes on top, so 4.5:1 is enforced. */
+    categories: Record<ToolCategory, string>;
     fontFamily: string;
     radius: string;
     defaultMode: ThemeMode;
@@ -55,8 +57,8 @@ export interface BrandValidationResult {
 export const FALLBACK_BRAND_CONFIG: BrandConfig = {
   schemaVersion: 1,
   brand: {
-    name: 'Utilerías TI',
-    shortName: 'TI Tools',
+    name: 'Toolix',
+    shortName: 'Toolix',
     tagline: 'Herramientas para resolver tareas cotidianas',
     logoUrl: '/branding/logo.svg',
     faviconUrl: '/branding/favicon.svg',
@@ -88,6 +90,17 @@ export const FALLBACK_BRAND_CONFIG: BrandConfig = {
       success: '#86efac',
       warning: '#fde047',
       danger: '#fca5a5',
+    },
+    categories: {
+      pdf: '#c0342b',
+      image: '#b0337a',
+      audio: '#7c3fb8',
+      'sql-data': '#2459c4',
+      'lists-tables': '#12774f',
+      'text-code': '#0b6f86',
+      'encoding-crypto': '#8f5a00',
+      'time-calc': '#b0470f',
+      'ops-diagnostics': '#465468',
     },
     fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
     radius: '8px',
@@ -236,6 +249,21 @@ function validatePalette(
   return result;
 }
 
+function validateCategories(raw: unknown, warnings: string[]): Record<ToolCategory, string> {
+  const obj = typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : {};
+  const result = { ...FALLBACK_BRAND_CONFIG.theme.categories };
+  for (const key of Object.keys(result) as ToolCategory[]) {
+    const candidate = obj[key];
+    if (candidate === undefined) continue;
+    if (isValidHexColor(candidate) && calculateContrastRatio(candidate, '#ffffff') >= 4.5) {
+      result[key] = candidate.toLowerCase();
+    } else {
+      warnings.push(`Color 'categories.${key}' inválido o con contraste menor a 4.5:1 frente a blanco; usando valor seguro.`);
+    }
+  }
+  return result;
+}
+
 /** Maximum phase built and authorized in this release */
 export const AUTHORIZED_BUILD_MAX_PHASE = 3 as const;
 
@@ -372,6 +400,7 @@ export function validateBrandConfig(raw: unknown): BrandValidationResult {
     theme: {
       light: validatePalette(rawTheme.light, FALLBACK_BRAND_CONFIG.theme.light, 'light', warnings),
       dark: validatePalette(rawTheme.dark, FALLBACK_BRAND_CONFIG.theme.dark, 'dark', warnings),
+      categories: validateCategories(rawTheme.categories, warnings),
       fontFamily,
       radius,
       defaultMode,
@@ -416,6 +445,9 @@ export function applyBrandTokensToDocument(
   root.style.setProperty('--color-success', palette.success);
   root.style.setProperty('--color-warning', palette.warning);
   root.style.setProperty('--color-danger', palette.danger);
+  for (const [id, color] of Object.entries(config.theme.categories)) {
+    root.style.setProperty(`--cat-${id}`, color);
+  }
   root.style.setProperty('--font-sans', config.theme.fontFamily);
   root.style.setProperty('--radius-base', config.theme.radius);
 

@@ -2,9 +2,10 @@ import { fileURLToPath, URL } from 'node:url';
 import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import { offlinePlugin } from './src/pwa/offlinePlugin';
+import { pdfjsAssetsPlugin } from './src/core/files/pdfjsAssets';
 
 export default defineConfig({
-  plugins: [vue(), offlinePlugin()],
+  plugins: [vue(), pdfjsAssetsPlugin(), offlinePlugin()],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

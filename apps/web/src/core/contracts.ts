@@ -1,6 +1,9 @@
 import type { Component } from 'vue';
 
 export type ToolCategory =
+  | 'pdf'
+  | 'image'
+  | 'audio'
   | 'sql-data'
   | 'lists-tables'
   | 'text-code'

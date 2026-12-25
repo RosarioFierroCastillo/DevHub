@@ -4,7 +4,7 @@ import type { PageSize, SplitMode } from './engine';
 const PDF = 'application/pdf';
 
 export const f218aTool = defineSchemaTool({
-  id: 'F2-18A', slug: 'unir-pdf', category: 'ops-diagnostics', phase: 2, mode: 'manual',
+  id: 'F2-18A', slug: 'unir-pdf', category: 'pdf', phase: 2, mode: 'manual',
   title: ['Unir PDF', 'Merge PDF'],
   description: ['Une varios PDF en el orden que elijas, sin subirlos a ningún servidor.', 'Merges several PDFs in the order you choose, without uploading them.'],
   keywords: ['pdf', 'unir', 'merge', 'combinar', 'juntar'],
@@ -21,7 +21,7 @@ export const f218aTool = defineSchemaTool({
 });
 
 export const f218bTool = defineSchemaTool({
-  id: 'F2-18B', slug: 'dividir-pdf', category: 'ops-diagnostics', phase: 2, mode: 'manual',
+  id: 'F2-18B', slug: 'dividir-pdf', category: 'pdf', phase: 2, mode: 'manual',
   title: ['Dividir PDF', 'Split PDF'],
   description: ['Extrae, reordena o separa las páginas de un PDF.', 'Extracts, reorders or separates the pages of a PDF.'],
   keywords: ['pdf', 'dividir', 'split', 'extraer paginas', 'separar'],
@@ -42,7 +42,7 @@ export const f218bTool = defineSchemaTool({
 });
 
 export const f218cTool = defineSchemaTool({
-  id: 'F2-18C', slug: 'imagen-a-pdf', category: 'ops-diagnostics', phase: 2, mode: 'manual',
+  id: 'F2-18C', slug: 'imagen-a-pdf', category: 'image', phase: 2, mode: 'manual',
   title: ['Imagen a PDF', 'Image to PDF'],
   description: ['Convierte imágenes PNG, JPG o WebP en un PDF, una por página.', 'Converts PNG, JPG or WebP images to a PDF, one per page.'],
   keywords: ['imagen', 'pdf', 'jpg', 'png', 'escaneo', 'foto'],

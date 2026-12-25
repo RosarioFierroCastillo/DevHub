@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 import type { SupportedLocale, ToolCategory } from '@/core/contracts';
 import type { ThemeMode } from '@/config/brandSchema';
@@ -7,6 +7,7 @@ import { CATEGORY_ORDER } from '@/i18n/messages';
 import { useI18n } from '@/i18n/useI18n';
 import { useAppStore } from '@/stores/appStore';
 import { applyUpdate, offlineState } from '@/pwa/client';
+import { CATEGORY_ICONS } from '@/components/catalog/icons';
 import CommandPaletteModal from '@/components/layout/CommandPaletteModal.vue';
 import {
   Menu,
@@ -17,12 +18,6 @@ import {
   Monitor,
   Globe,
   LayoutGrid,
-  Database,
-  Table2,
-  FileCode2,
-  KeyRound,
-  Clock,
-  Terminal,
 } from '@lucide/vue';
 
 const store = useAppStore();
@@ -33,14 +28,8 @@ const { t } = useI18n();
 const mobileSidebarOpen = ref(false);
 const logoFailed = ref(false);
 
-const categoryIcons: Record<ToolCategory, unknown> = {
-  'sql-data': Database,
-  'lists-tables': Table2,
-  'text-code': FileCode2,
-  'encoding-crypto': KeyRound,
-  'time-calc': Clock,
-  'ops-diagnostics': Terminal,
-};
+/** The home page has its own category menu, so the side menu only appears elsewhere */
+const isHome = computed(() => route.path === '/');
 
 function handleGlobalKeyDown(e: KeyboardEvent): void {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
@@ -82,10 +71,11 @@ function navigateCategory(cat: ToolCategory | 'all'): void {
 <template>
   <div class="min-h-screen flex flex-col bg-background text-text">
     <!-- Top Header -->
-    <header class="sticky top-0 z-30 bg-surface/95 backdrop-blur-xs border-b border-border">
+    <header class="sticky top-0 z-30 bg-surface border-b border-border">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
           <button
+            v-if="!isHome"
             type="button"
             class="lg:hidden p-2 rounded-brand border border-border text-muted hover:text-text"
             :aria-label="t('nav.toggleSidebar')"
@@ -134,7 +124,7 @@ function navigateCategory(cat: ToolCategory | 'all'): void {
             @click="store.commandPaletteOpen = true"
           >
             <Search class="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span class="hidden md:inline">{{ t('nav.searchPlaceholder') }}</span>
+            <span v-if="!isHome" class="hidden md:inline">{{ t('nav.searchPlaceholder') }}</span>
             <kbd
               class="hidden sm:inline-block px-1.5 py-0.5 text-[11px] font-mono border border-border rounded-brand bg-surface"
             >
@@ -200,6 +190,7 @@ function navigateCategory(cat: ToolCategory | 'all'): void {
     <!-- Body with collapsible category sidebar -->
     <div class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex gap-6">
       <aside
+        v-if="!isHome"
         :class="
           mobileSidebarOpen
             ? 'fixed inset-y-16 left-0 z-20 w-64 bg-surface border-r border-border p-4 overflow-y-auto lg:static lg:block lg:w-60 lg:bg-transparent lg:border-none lg:p-0'
@@ -211,12 +202,7 @@ function navigateCategory(cat: ToolCategory | 'all'): void {
           <button
             type="button"
             data-testid="sidebar-cat-all"
-            class="w-full flex items-center gap-2.5 px-3 py-2 text-sm font-medium rounded-brand transition-colors text-left"
-            :class="
-              route.path === '/' && !route.query.cat
-                ? 'bg-primary text-background'
-                : 'text-text hover:bg-surface'
-            "
+            class="w-full flex items-center gap-2.5 px-3 py-2 text-sm font-medium rounded-brand transition-colors text-left text-text hover:bg-surface"
             @click="navigateCategory('all')"
           >
             <LayoutGrid class="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -232,15 +218,13 @@ function navigateCategory(cat: ToolCategory | 'all'): void {
             :key="cat"
             type="button"
             :data-testid="`sidebar-cat-${cat}`"
-            class="w-full flex items-center gap-2.5 px-3 py-2 text-sm rounded-brand transition-colors text-left"
-            :class="
-              route.path === '/' && route.query.cat === cat
-                ? 'bg-primary text-background font-medium'
-                : 'text-text hover:bg-surface'
-            "
+            class="w-full flex items-center gap-2.5 px-2 py-1.5 text-sm rounded-brand transition-colors text-left text-text hover:bg-surface"
+            :style="{ '--cat': `var(--cat-${cat})` }"
             @click="navigateCategory(cat)"
           >
-            <component :is="categoryIcons[cat]" class="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span class="category-dot">
+              <component :is="CATEGORY_ICONS[cat]" class="w-4 h-4" aria-hidden="true" />
+            </span>
             <span class="truncate">{{ t(`cat.${cat}`) }}</span>
           </button>
         </nav>
@@ -314,3 +298,16 @@ function navigateCategory(cat: ToolCategory | 'all'): void {
     <CommandPaletteModal />
   </div>
 </template>
+
+<style scoped>
+.category-dot {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  color: white;
+  background-color: var(--cat);
+  border-radius: calc(var(--radius-base) * 0.75);
+}
+</style>

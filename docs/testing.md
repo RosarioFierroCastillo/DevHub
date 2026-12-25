@@ -26,6 +26,7 @@
    - Cada carpeta `src/tools/f2-*` y `src/tools/f3-*` incluye `engine.spec.ts` con casos correctos, errores y límites. Los comandos generados se validan con Bash, CMD y PowerShell reales cuando existen en el equipo.
    - `tests/unit/schema-tools.spec.ts` ejecuta el ejemplo de cada herramienta en los dos idiomas.
    - `tests/e2e/phase2.spec.ts` recorre todas en el navegador con la CSP de producción y prueba el uso sin conexión. `tests/e2e/phase3.spec.ts` cubre PDF con fotos, cifrado, flujos y diagramas.
+   - `tests/e2e/toolix.spec.ts` cubre la portada (animación, menú, teclado y celular), el editor de PDF y las herramientas de audio. `tests/unit/catalog.spec.ts` exige que cada herramienta tenga su lista de funciones, ícono y categoría.
 
 ---
 

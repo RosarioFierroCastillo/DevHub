@@ -36,7 +36,7 @@ test.describe('Phase 1 MVP — End-to-End Platform, Privacy & 20 Utilities Gate'
 
     // Toggle favorite on F1-01
     await page.getByTestId('fav-btn-F1-01').click();
-    await expect(page.getByTestId('favorites-section')).toContainText('F1-01');
+    await expect(page.getByTestId('favorites-section')).toContainText('Generador de IN SQL');
 
     // Search filters deterministically
     const search = page.getByTestId('catalog-search-input');
