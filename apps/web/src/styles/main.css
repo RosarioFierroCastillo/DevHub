@@ -17,6 +17,14 @@
   --radius-base: 8px;
   /* Share of the category colour in small marks; the rest is white, so they stay visible on dark */
   --cat-ink-mix: 100%;
+  /* Colours by which people recognize each kind of file; they belong to the file, not to the brand */
+  --file-pdf: #d92d20;
+  --file-word: #2563c9;
+  --file-excel: #157f43;
+  --file-powerpoint: #cf4a1f;
+  --file-image: #7c3fb8;
+  --file-text: #52606f;
+  --file-sun: #f5b50b;
 }
 
 [data-theme='dark'] {

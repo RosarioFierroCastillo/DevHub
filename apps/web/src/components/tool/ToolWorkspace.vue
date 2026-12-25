@@ -6,6 +6,8 @@ import { copyTextToClipboard, downloadBlob } from '@/core/security';
 import { LIMITS } from '@/core/limits';
 import { useI18n } from '@/i18n/useI18n';
 import { useAppStore } from '@/stores/appStore';
+import { FILE_ART } from '@/components/catalog/fileIcons';
+import ToolIcon from '@/components/catalog/ToolIcon.vue';
 import ExecutionBadge from '@/components/tool/ExecutionBadge.vue';
 import {
   ArrowLeft,
@@ -112,9 +114,12 @@ function handleDownload(): void {
           </span>
           <ExecutionBadge :mode="manifest.execution" />
         </div>
-        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-text">
-          {{ t(manifest.titleKey) }}
-        </h1>
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <ToolIcon v-if="manifest.id in FILE_ART" :manifest="manifest" class="text-muted" style="--art-size: 2.75rem" />
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-text">
+            {{ t(manifest.titleKey) }}
+          </h1>
+        </div>
         <p class="text-sm text-muted max-w-3xl">
           {{ t(manifest.descriptionKey) }}
         </p>

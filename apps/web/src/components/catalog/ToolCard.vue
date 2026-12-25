@@ -5,7 +5,7 @@ import type { ToolManifest } from '@/core/contracts';
 import { useI18n } from '@/i18n/useI18n';
 import { useAppStore } from '@/stores/appStore';
 import { toolHighlights } from '@/tools/highlights';
-import { toolIcon } from '@/components/catalog/icons';
+import ToolIcon from '@/components/catalog/ToolIcon.vue';
 import { Check, ChevronUp, Server, Star } from '@lucide/vue';
 
 const props = defineProps<{ manifest: ToolManifest }>();
@@ -35,7 +35,7 @@ const listId = computed(() => `features-${props.manifest.id}`);
     </ul>
 
     <div class="tool-card__face">
-      <component :is="toolIcon(manifest.iconName)" class="tool-card__icon" aria-hidden="true" />
+      <ToolIcon :manifest="manifest" class="tool-card__icon" />
       <h3 class="tool-card__title">
         <span>{{ title }}</span>
       </h3>
@@ -138,9 +138,6 @@ const listId = computed(() => `features-${props.manifest.id}`);
 }
 
 .tool-card__icon {
-  width: 2.75rem;
-  height: 2.75rem;
-  stroke-width: 1.5;
   transition: transform 340ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 

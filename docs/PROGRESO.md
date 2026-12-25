@@ -202,7 +202,7 @@ Nueve herramientas pedidas por `Gus05Aguilar`, fuera de la especificación origi
 | Revisión (Windows 11, Node 26, Microsoft Edge) | Resultado |
 |---|---|
 | `npm run lint`, `npm run typecheck`, `npm run build` | Sin errores |
-| `npm run test:run` | `69` archivos, `555` pruebas aprobadas |
+| `npm run test:run` | `69` archivos, `556` pruebas aprobadas |
 | `npm run test:e2e` (con `PW_CHANNEL=msedge`) | `45/45` aprobadas |
 | PDF a Word, Excel y PowerPoint | Los archivos se abrieron en Word, Excel y PowerPoint reales sin avisos de reparación. Se comparó a la vista con el original: factura, informe, artículo a dos columnas, reporte de ventas y presentación |
 | Word a PDF | Un informe de 7 páginas y un contrato con elementos flotantes dieron el mismo número de páginas que Word |

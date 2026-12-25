@@ -7,6 +7,7 @@ import { CATEGORY_ORDER } from '@/i18n/messages';
 import { useI18n } from '@/i18n/useI18n';
 import { useAppStore } from '@/stores/appStore';
 import { applyUpdate, offlineState } from '@/pwa/client';
+import FileIcon from '@/components/catalog/FileIcon.vue';
 import { CATEGORY_ICONS } from '@/components/catalog/icons';
 import CommandPaletteModal from '@/components/layout/CommandPaletteModal.vue';
 import {
@@ -222,7 +223,8 @@ function navigateCategory(cat: ToolCategory | 'all'): void {
             :style="{ '--cat': `var(--cat-${cat})` }"
             @click="navigateCategory(cat)"
           >
-            <span class="category-dot">
+            <span v-if="cat === 'pdf'" class="grid place-items-center w-7 h-7 shrink-0"><FileIcon kind="pdf" class="h-7 w-auto" /></span>
+            <span v-else class="category-dot">
               <component :is="CATEGORY_ICONS[cat]" class="w-4 h-4" aria-hidden="true" />
             </span>
             <span class="truncate">{{ t(`cat.${cat}`) }}</span>

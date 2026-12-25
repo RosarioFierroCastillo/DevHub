@@ -11,6 +11,7 @@ import {
   getAllRegisteredTools,
 } from '@/tools/registry';
 import ToolCard from '@/components/catalog/ToolCard.vue';
+import FileIcon from '@/components/catalog/FileIcon.vue';
 import { CATEGORY_ICONS } from '@/components/catalog/icons';
 import { Search, Star, Clock } from '@lucide/vue';
 
@@ -143,7 +144,8 @@ watch(
           :data-testid="`category-tile-${entry.id}`"
           @click="selectCategory(selectedCategory === entry.id ? 'all' : entry.id)"
         >
-          <span class="category-tile__icon">
+          <FileIcon v-if="entry.id === 'pdf'" kind="pdf" class="category-tile__file" />
+          <span v-else class="category-tile__icon">
             <component :is="CATEGORY_ICONS[entry.id]" class="w-5 h-5" aria-hidden="true" />
           </span>
           <span class="text-[0.8125rem] font-semibold leading-tight">{{ t(`cat.${entry.id}`) }}</span>
@@ -251,6 +253,12 @@ watch(
   transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
+.category-tile__file {
+  width: auto;
+  height: 2.25rem;
+  transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
 .category-tile__count {
   margin-top: auto;
   font-size: 0.75rem;
@@ -262,7 +270,8 @@ watch(
   background-color: color-mix(in srgb, var(--cat) 24%, var(--color-surface));
 }
 
-.category-tile:hover .category-tile__icon {
+.category-tile:hover .category-tile__icon,
+.category-tile:hover .category-tile__file {
   transform: rotate(-8deg) scale(1.06);
 }
 
@@ -298,7 +307,8 @@ watch(
 
 @media (prefers-reduced-motion: reduce) {
   .category-tile,
-  .category-tile__icon {
+  .category-tile__icon,
+  .category-tile__file {
     transition: none;
   }
 }

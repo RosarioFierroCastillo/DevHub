@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { FILE_ART } from '@/components/catalog/fileIcons';
 import { CATEGORY_ICONS, hasToolIcon } from '@/components/catalog/icons';
 import { calculateContrastRatio, FALLBACK_BRAND_CONFIG, validateBrandConfig } from '@/config/brandSchema';
 import { formatTime, parseTime } from '@/core/media/audioEngine';
@@ -25,6 +26,14 @@ describe('Home catalog', () => {
         expect(translate(locale, m.titleKey), m.id).not.toBe(m.titleKey);
       }
     }
+  });
+  it('shows the kind of file in every PDF tool, and only in tools that exist', () => {
+    const ids = tools.map((m) => m.id);
+    expect(Object.keys(FILE_ART).filter((id) => !ids.includes(id))).toEqual([]);
+    expect(tools.filter((m) => m.category === 'pdf' && !(m.id in FILE_ART)).map((m) => m.id)).toEqual([]);
+    // A colour without a definition would leave the drawing black
+    const css = readFileSync('src/styles/main.css', 'utf8');
+    for (const kind of new Set(Object.values(FILE_ART).flatMap((a) => a.files))) expect(css).toContain(`--file-${kind}:`);
   });
   it('has an icon and a place in the menu for every tool', () => {
     for (const m of tools) {
