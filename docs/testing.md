@@ -31,6 +31,7 @@
    - `tests/e2e/pdf-viewer.spec.ts` comprueba que los PDF terminados se dibujen en grande antes de descargarlos, la ida y vuelta entre PDF y Base64, y el uso con tamaño y toque de celular.
    - `tests/e2e/pdf-pages-sign.spec.ts` arrastra páginas y firma con mouse, teclado y toque simulado, y revisa el PDF descargado. `f2-18` y `f2-34` comprueban que las páginas borradas no queden dentro del archivo.
    - `tests/e2e/daily-tools.spec.ts` crea y lee un QR, marca, protege y desbloquea un PDF, convierte facturas y hace los cálculos. `password.spec.ts` abre cada PDF protegido con otro lector (`pdf.js`).
+   - `tests/e2e/ads-and-pages.spec.ts` revisa los anuncios de prueba, su distancia a los botones y las herramientas que no los llevan. Los anuncios reales se simulan sin contactar a Google. `tests/unit/site-content.spec.ts` exige una guía por herramienta en los dos idiomas.
 
 ---
 

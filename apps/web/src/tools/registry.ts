@@ -1,5 +1,5 @@
 import { ref } from 'vue';
-import type { RegisteredTool, SupportedLocale, ToolCategory } from '@/core/contracts';
+import type { RegisteredTool, SupportedLocale, ToolCategory, ToolManifest } from '@/core/contracts';
 import { registerToolMessages, translate } from '@/i18n/useI18n';
 
 const registeredTools = ref<RegisteredTool[]>([]);
@@ -23,6 +23,13 @@ export function findToolBySlug(slug: string): RegisteredTool | undefined {
 
 export function findToolById(id: string): RegisteredTool | undefined {
   return registeredTools.value.find((t) => t.manifest.id === id);
+}
+
+/** The next tools of the same category, going back to the first, so that every tool is linked from others */
+export function relatedTools(manifest: Pick<ToolManifest, 'id' | 'category'>, isEnabled: (m: ToolManifest) => boolean, most = 6): ToolManifest[] {
+  const same = registeredTools.value.map((t) => t.manifest).filter((m) => m.category === manifest.category && (m.id === manifest.id || isEnabled(m)));
+  const at = same.findIndex((m) => m.id === manifest.id);
+  return [...same.slice(at + 1), ...same.slice(0, Math.max(at, 0))].slice(0, most);
 }
 
 function normalizeSearchText(text: string): string {

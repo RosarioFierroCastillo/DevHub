@@ -10,6 +10,7 @@
 2. **Procesamiento 100% Local en Fase 1:** Las 20 utilerías del MVP (`F1-01` a `F1-20`) son de modo `local` (`L`). Las entradas pegadas, archivos cargados, consultas SQL, logs y contraseñas generadas permanecen en la memoria volátil del navegador y se descartan al salir o limpiar.
 3. **Almacenamiento Local Mínimo:** `localStorage` almacena exclusivamente la clave `platform.prefs.v1` con `{ schemaVersion, themeMode, locale, favorites: string[], recents: Array<{ id, usedAt }> }`. Jamás se guardan contenidos ni parámetros sensibles en `localStorage`, `sessionStorage`, URLs, cookies ni PostgreSQL.
 4. **Transparencia de Red:** Aunque las herramientas locales no transmiten datos de entrada, el servidor VPS observa metadatos estándar de conexión HTTP (dirección IP pública, ruta solicitada y agente de usuario) al servir los activos estáticos de la aplicación. Nunca se promete anonimato absoluto de red.
+5. **Publicidad:** en modo de prueba no hay conexiones externas. En modo real, el código de Google nunca está presente en las herramientas de `AD_FREE_TOOLS` y los anuncios se piden sin personalizar. Ver el [ADR 0014](decisions/0014-ads-and-content.md).
 
 ---
 

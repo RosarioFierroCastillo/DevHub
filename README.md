@@ -133,7 +133,7 @@ Aplicación web modular, determinista y autocontenida para resolver en segundos 
 | `F2-39B` | Porcentajes y descuentos | `/herramientas/porcentajes-descuentos` | Tiempo y Calculadoras |
 | `F2-39C` | Cantidad en letra | `/herramientas/cantidad-en-letra` | Tiempo y Calculadoras |
 
-> `F2-28` a `F2-39` no están en la especificación original. Se agregaron a petición de `Gus05Aguilar` ([ADR 0009](docs/decisions/0009-toolix-media-and-pdf-editor.md), [ADR 0010](docs/decisions/0010-document-conversions.md), [ADR 0011](docs/decisions/0011-pdf-viewer-and-phones.md), [ADR 0012](docs/decisions/0012-organize-and-sign-pdf.md) y [ADR 0013](docs/decisions/0013-daily-tools.md)).
+> `F2-28` a `F2-39` no están en la especificación original. Se agregaron a petición de `Gus05Aguilar` ([ADR 0009](docs/decisions/0009-toolix-media-and-pdf-editor.md), [ADR 0010](docs/decisions/0010-document-conversions.md), [ADR 0011](docs/decisions/0011-pdf-viewer-and-phones.md), [ADR 0012](docs/decisions/0012-organize-and-sign-pdf.md) y [ADR 0013](docs/decisions/0013-daily-tools.md)). Los anuncios y las guías se explican en el [ADR 0014](docs/decisions/0014-ads-and-content.md).
 
 ## Catálogo de Fase 3 (16 utilerías locales)
 

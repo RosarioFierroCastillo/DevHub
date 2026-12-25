@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { computed, shallowRef, watch } from 'vue';
+import { computed, shallowRef, watch, watchEffect } from 'vue';
 import type { Component } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
 import { findToolBySlug } from '@/tools/registry';
 import { useAppStore } from '@/stores/appStore';
+import { setHead } from '@/core/seo/head';
+import ToolGuide from '@/components/tool/ToolGuide.vue';
 import { useI18n } from '@/i18n/useI18n';
 
 const route = useRoute();
@@ -25,18 +27,9 @@ watch(
   activeTool,
   async (tool) => {
     loadedComponent.value = null;
-    if (!tool) {
-      if (typeof document !== 'undefined') {
-        document.title = `${t('notFound.title')} · ${store.brandConfig.brand.name}`;
-      }
-      return;
-    }
+    if (!tool) return;
 
     store.recordRecentTool(tool.manifest.id);
-    if (typeof document !== 'undefined') {
-      document.title = `${t(tool.manifest.titleKey)} · ${store.brandConfig.brand.name}`;
-    }
-
     loading.value = true;
     try {
       const mod = await tool.loadComponent();
@@ -47,6 +40,17 @@ watch(
   },
   { immediate: true }
 );
+
+watchEffect(() => {
+  const { name, siteUrl } = store.brandConfig.brand;
+  const m = activeTool.value?.manifest;
+  setHead(
+    m
+      ? { title: `${t(m.titleKey)} · ${name}`, description: t(m.descriptionKey), path: `/herramientas/${m.slug}` }
+      : { title: `${t('notFound.title')} · ${name}`, description: t('notFound.body'), path: '', index: false },
+    siteUrl
+  );
+});
 </script>
 
 <template>
@@ -54,7 +58,10 @@ watch(
     <div v-if="loading" class="panel-card p-8 text-center text-sm text-muted">
       …
     </div>
-    <component :is="loadedComponent" v-else-if="activeTool && loadedComponent" />
+    <template v-else-if="activeTool && loadedComponent">
+      <component :is="loadedComponent" />
+      <ToolGuide :key="activeTool.manifest.id" :manifest="activeTool.manifest" />
+    </template>
     <section v-else class="panel-card p-8 text-center space-y-4">
       <h1 class="text-xl font-bold text-text">{{ t('notFound.title') }}</h1>
       <p class="text-sm text-muted">{{ t('notFound.body') }}</p>

@@ -15,6 +15,9 @@ export interface ThemePalette {
 
 export type ThemeMode = 'light' | 'dark' | 'system';
 
+export const AD_PLACES = ['home', 'sidebar', 'guide'] as const;
+export type AdPlace = (typeof AD_PLACES)[number];
+
 export interface BrandConfig {
   schemaVersion: 1;
   brand: {
@@ -26,6 +29,8 @@ export interface BrandConfig {
     contactUrl: string | null;
     privacyUrl: string | null;
     termsUrl: string | null;
+    /** Public address, such as https://example.com. Needed for the site map and canonical links. */
+    siteUrl: string | null;
   };
   theme: {
     light: ThemePalette;
@@ -46,6 +51,14 @@ export interface BrandConfig {
     telemetry: boolean;
     overrides: Record<string, boolean>;
   };
+  ads: {
+    /** 'preview' draws invented ads; only 'live' contacts the ad network */
+    mode: 'off' | 'preview' | 'live';
+    /** AdSense publisher, such as ca-pub-0000000000000000 */
+    client: string | null;
+    /** AdSense ad unit number of each place */
+    slots: Record<AdPlace, string | null>;
+  };
 }
 
 export interface BrandValidationResult {
@@ -65,6 +78,7 @@ export const FALLBACK_BRAND_CONFIG: BrandConfig = {
     contactUrl: null,
     privacyUrl: '/privacidad',
     termsUrl: '/terminos',
+    siteUrl: null,
   },
   theme: {
     light: {
@@ -116,10 +130,17 @@ export const FALLBACK_BRAND_CONFIG: BrandConfig = {
     telemetry: false,
     overrides: {},
   },
+  ads: { mode: 'off', client: null, slots: { home: null, sidebar: null, guide: null } },
 };
 
 /** Need the isolated network service; hidden unless features.networkTools is true */
 export const NETWORK_TOOL_IDS: ReadonlySet<string> = new Set(['F3-01', 'F3-02', 'F3-03', 'F3-04']);
+
+export function isToolEnabled(features: BrandConfig['features'], id: string, phase: 1 | 2 | 3): boolean {
+  if (phase > features.maxEnabledPhase) return false;
+  if (NETWORK_TOOL_IDS.has(id) && !features.networkTools) return false;
+  return features.overrides[id] !== false;
+}
 
 const HEX_COLOR_RE = /^#([0-9a-fA-F]{6})$/;
 const SAFE_RADIUS_RE = /^\d{1,2}(px|rem)$/;
@@ -264,6 +285,30 @@ function validateCategories(raw: unknown, warnings: string[]): Record<ToolCatego
   return result;
 }
 
+function validateSiteUrl(raw: unknown, warnings: string[]): string | null {
+  if (raw === null || raw === undefined) return null;
+  if (typeof raw === 'string' && /^https:\/\/[a-z0-9.-]+\/?$/i.test(raw.trim())) return new URL(raw.trim()).origin;
+  warnings.push('brand.siteUrl debe ser una dirección como https://ejemplo.com; se omite.');
+  return null;
+}
+
+function validateAds(raw: unknown, warnings: string[]): BrandConfig['ads'] {
+  const obj = typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : {};
+  const rawSlots = typeof obj.slots === 'object' && obj.slots !== null ? (obj.slots as Record<string, unknown>) : {};
+  const client = typeof obj.client === 'string' && /^ca-pub-\d{16}$/.test(obj.client) ? obj.client : null;
+  const slots: Record<AdPlace, string | null> = { home: null, sidebar: null, guide: null };
+  for (const place of AD_PLACES) {
+    const value = rawSlots[place];
+    if (typeof value === 'string' && /^\d{6,12}$/.test(value)) slots[place] = value;
+  }
+  let mode: BrandConfig['ads']['mode'] = obj.mode === 'preview' || obj.mode === 'live' ? obj.mode : 'off';
+  if (mode === 'live' && (client === null || AD_PLACES.every((place) => slots[place] === null))) {
+    warnings.push('ads.mode="live" necesita ads.client y al menos un número en ads.slots; anuncios apagados.');
+    mode = 'off';
+  }
+  return { mode, client, slots };
+}
+
 /** Maximum phase built and authorized in this release */
 export const AUTHORIZED_BUILD_MAX_PHASE = 3 as const;
 
@@ -396,6 +441,7 @@ export function validateBrandConfig(raw: unknown): BrandValidationResult {
       contactUrl,
       privacyUrl,
       termsUrl,
+      siteUrl: validateSiteUrl(rawBrand.siteUrl, warnings),
     },
     theme: {
       light: validatePalette(rawTheme.light, FALLBACK_BRAND_CONFIG.theme.light, 'light', warnings),
@@ -415,6 +461,7 @@ export function validateBrandConfig(raw: unknown): BrandValidationResult {
       telemetry: false,
       overrides,
     },
+    ads: validateAds(root.ads, warnings),
   };
 
   return {
@@ -456,10 +503,6 @@ export function applyBrandTokensToDocument(
     faviconEl.href = config.brand.faviconUrl;
   }
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', palette.surface);
-  const metaDesc = document.querySelector('meta[name="description"]');
-  if (metaDesc) {
-    metaDesc.setAttribute('content', config.brand.tagline);
-  }
 }
 
 export async function loadRuntimeBrandConfig(url: string = '/config/brand.json'): Promise<BrandValidationResult> {

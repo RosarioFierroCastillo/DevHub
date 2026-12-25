@@ -1,8 +1,12 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router';
+import { setHead } from '@/core/seo/head';
 import { useI18n } from '@/i18n/useI18n';
+import { useAppStore } from '@/stores/appStore';
 
 const { t } = useI18n();
+const store = useAppStore();
+setHead({ title: `${t('notFound.title')} · ${store.brandConfig.brand.name}`, description: t('notFound.body'), path: '', index: false }, null);
 </script>
 
 <template>

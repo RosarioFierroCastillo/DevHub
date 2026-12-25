@@ -8,7 +8,8 @@
     "faviconUrl": "/branding/favicon.svg",
     "contactUrl": null,
     "privacyUrl": "/privacidad",
-    "termsUrl": "/terminos"
+    "termsUrl": "/terminos",
+    "siteUrl": null
   },
   "theme": {
     "light": {
@@ -59,5 +60,10 @@
     "networkTools": false,
     "telemetry": false,
     "overrides": {}
+  },
+  "ads": {
+    "mode": "preview",
+    "client": null,
+    "slots": { "home": null, "sidebar": null, "guide": null }
   }
 }

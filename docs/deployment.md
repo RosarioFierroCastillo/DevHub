@@ -55,6 +55,19 @@ Para cambiar nombre comercial, colores, tipografía permitida o enlaces legales 
 - `/sw.js`, `/manifest.webmanifest` y `/config/brand.json` se sirven con `no-cache` (`Caddyfile.web`). Si otro proxy los guarda, los usuarios no recibirán versiones nuevas.
 - El uso sin conexión requiere HTTPS.
 
+### 3.2 Anuncios, contacto y buscador
+
+La versión actual muestra anuncios inventados (`ads.mode: "preview"`). Antes de publicar, usa `"off"` o completa estos pasos. Decisiones en el [ADR 0014](decisions/0014-ads-and-content.md).
+
+1. En `brand.json`, escribe `brand.siteUrl` (`https://tudominio.com`) y `brand.contactUrl` (`mailto:correo@tudominio.com`).
+2. Publica con `ads.mode: "off"` y solicita la revisión en AdSense. Al recibir el identificador, ponlo en `ads.client` (`ca-pub-` y 16 números) y vuelve a compilar: así se crea `/ads.txt`.
+3. En AdSense crea tres bloques de anuncios de display y copia sus números en `ads.slots` (`home`, `sidebar` y `guide`). No actives los anuncios automáticos: Google los pondría junto a los botones.
+4. En AdSense, abre *Privacidad y mensajes* y activa el mensaje de consentimiento para Europa, Reino Unido y Suiza.
+5. Ajusta la política CSP. La actual bloquea todo lo externo, incluidos los anuncios. Google [solo admite una política con `nonce`](https://support.google.com/adsense/answer/16283098), un código distinto en cada visita que también debe aparecer en cada `<script>` del HTML. **Este paso no está hecho ni ensayado:** depende del servidor definitivo y debe probarse ahí, junto con el uso sin conexión.
+6. Cambia `ads.mode` a `"live"` y comprueba una herramienta con anuncios y otra sin ellos, como Firmar PDF.
+
+`brand.json` se lee al abrir la página, pero `sitemap.xml`, `ads.txt` y los HTML de cada herramienta se crean al compilar. Después de cambiar `siteUrl`, `client`, el nombre o las herramientas visibles, compila de nuevo.
+
 ---
 
 ## 4. Despliegue Controlado y Orden de Migraciones

@@ -150,7 +150,9 @@ test.describe('Audio tools under the production policy', () => {
     await page.getByTestId('f2-29-end').fill('2.5');
     await page.getByTestId('f2-29-end').blur();
     for (const [format, magic] of [['mp3', '\xff'], ['flac', 'fLaC'], ['wav', 'RIFF']] as const) {
-      await page.getByTestId(`f2-29-format-${format}`).check({ force: true });
+      const choice = page.getByTestId(`f2-29-format-${format}`);
+      await page.locator('label', { has: choice }).click();
+      await expect(choice).toBeChecked();
       await expect(page.getByTestId('f2-29-result')).toHaveCount(0);
       await page.getByTestId('f2-29-run').click();
       const { name, bytes } = await download(page, 'f2-29-download');

@@ -63,7 +63,7 @@ test.describe('Phase 2 and 3 tools under the production policy', () => {
       return path;
     });
     await page.getByTestId('f2-21-files').setInputFiles(files);
-    await expect(page.locator('ol li')).toHaveCount(4);
+    await expect(page.locator('article ol li')).toHaveCount(4);
     await page.getByTestId('f2-21-algorithm').selectOption('SHA-512');
     // Cancels as soon as the button exists, so the result does not depend on machine speed
     await page.evaluate(() => {

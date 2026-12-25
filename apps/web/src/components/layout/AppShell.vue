@@ -7,6 +7,7 @@ import { CATEGORY_ORDER } from '@/i18n/messages';
 import { useI18n } from '@/i18n/useI18n';
 import { useAppStore } from '@/stores/appStore';
 import { applyUpdate, offlineState } from '@/pwa/client';
+import AdSlot from '@/components/ads/AdSlot.vue';
 import FileIcon from '@/components/catalog/FileIcon.vue';
 import { CATEGORY_ICONS } from '@/components/catalog/icons';
 import { FILE_ART } from '@/components/catalog/fileIcons';
@@ -28,6 +29,8 @@ const route = useRoute();
 const router = useRouter();
 const { t } = useI18n();
 
+const INFO_LINKS = [['/nosotros', 'nav.about'], ['/preguntas-frecuentes', 'nav.faq'], ['/contacto', 'nav.contact']] as const;
+
 const mobileSidebarOpen = ref(false);
 const logoFailed = ref(false);
 
@@ -35,8 +38,9 @@ const logoFailed = ref(false);
 const isHome = computed(() => route.path === '/');
 
 /** Tools that show a PDF use the whole width of large screens, so that it is seen larger */
+const toolId = computed(() => (typeof route.params.slug === 'string' ? findToolBySlug(route.params.slug)?.manifest.id : undefined));
 const width = computed(() => {
-  const id = typeof route.params.slug === 'string' ? findToolBySlug(route.params.slug)?.manifest.id : undefined;
+  const id = toolId.value;
   return id && FILE_ART[id]?.files.some((f) => f === 'pdf' || f === 'code') ? 'max-w-[110rem]' : 'max-w-7xl';
 });
 
@@ -48,11 +52,17 @@ function handleGlobalKeyDown(e: KeyboardEvent): void {
   }
 }
 
+const wideQuery = typeof window.matchMedia === 'function' ? window.matchMedia('(min-width: 1024px)') : null;
+const wide = ref(wideQuery?.matches ?? false);
+const onWide = (e: MediaQueryListEvent) => (wide.value = e.matches);
+
 onMounted(() => {
+  wideQuery?.addEventListener('change', onWide);
   window.addEventListener('keydown', handleGlobalKeyDown);
 });
 
 onBeforeUnmount(() => {
+  wideQuery?.removeEventListener('change', onWide);
   window.removeEventListener('keydown', handleGlobalKeyDown);
 });
 
@@ -242,6 +252,8 @@ function navigateCategory(cat: ToolCategory | 'all'): void {
             <span class="truncate">{{ t(`cat.${cat}`) }}</span>
           </button>
         </nav>
+        <!-- The menu becomes a drawer on small screens; ads only go beside the page -->
+        <AdSlot v-if="toolId && wide" :key="route.path" place="sidebar" :tool-id="toolId" :variant="1" class="mt-8" />
       </aside>
 
       <!-- Main View Area -->
@@ -261,7 +273,10 @@ function navigateCategory(cat: ToolCategory | 'all'): void {
           <span>{{ t('exec.localHint') }}</span>
         </div>
 
-        <nav class="flex items-center gap-4">
+        <nav class="flex flex-wrap items-center justify-center gap-x-4">
+          <RouterLink v-for="[path, key] in INFO_LINKS" :key="path" :to="path" class="inline-block py-2 hover:text-primary transition-colors">
+            {{ t(key) }}
+          </RouterLink>
           <RouterLink
             v-if="store.brandConfig.brand.privacyUrl?.startsWith('/')"
             :to="store.brandConfig.brand.privacyUrl"
@@ -294,16 +309,6 @@ function navigateCategory(cat: ToolCategory | 'all'): void {
             class="inline-block py-2 hover:text-primary transition-colors"
           >
             {{ t('nav.terms') }}
-          </a>
-
-          <a
-            v-if="store.brandConfig.brand.contactUrl"
-            :href="store.brandConfig.brand.contactUrl"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-block py-2 hover:text-primary transition-colors"
-          >
-            {{ t('nav.contact') }}
           </a>
         </nav>
       </div>

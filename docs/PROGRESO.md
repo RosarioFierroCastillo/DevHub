@@ -266,6 +266,20 @@ Pedido por `Gus05Aguilar`. Decisiones y límites en el [ADR 0013](decisions/0013
 
 **No probado:** facturas reales del SAT (solo ficticias), PDF protegidos con Adobe Acrobat, abrir el Excel en Microsoft Excel, celulares reales, Safari, Chrome y Firefox.
 
+### 3.12 Anuncios de prueba y contenido (rama `toolix`, 2026-12-25)
+
+Pedido por `Gus05Aguilar`. Decisiones y límites en el [ADR 0014](decisions/0014-ads-and-content.md).
+
+| Revisión (Windows 11, Node 26, Microsoft Edge) | Resultado |
+|---|---|
+| `npm run lint`, `npm run typecheck`, `npm run build` | Sin errores |
+| `npm run test:run` | `79` archivos, `650` pruebas aprobadas |
+| `npm run test:e2e` (con `PW_CHANNEL=msedge`) | `78/78` aprobadas |
+| Todas las páginas a 320 y 768 px | Ninguna se sale de la pantalla |
+
+**No probado:** anuncios reales de Google (se simularon), la política CSP con `nonce`, el cambio de `Caddyfile.web` en un servidor, celulares reales, Safari, Chrome y Firefox.
+**Pendiente:** correo de contacto, dominio y cuenta de AdSense.
+
 ---
 
 ## 4. Notas de Entorno Local vs. Staging/VPS (Fase 1)

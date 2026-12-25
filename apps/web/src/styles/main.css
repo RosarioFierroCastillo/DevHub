@@ -43,6 +43,11 @@
 }
 
 @layer base {
+  /* What receives the keyboard focus must not stay under the fixed bar at the top */
+  html {
+    scroll-padding-top: 5rem;
+  }
+
   *:focus-visible {
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
@@ -76,6 +81,44 @@
 
   .input-control:focus {
     border-color: var(--color-primary);
+  }
+
+  .tool-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.375rem 0.75rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--color-text);
+    background-color: color-mix(in srgb, var(--cat) 13%, var(--color-surface));
+    border-radius: 999px;
+    transition: background-color 150ms ease;
+  }
+
+  .tool-chip:hover {
+    background-color: color-mix(in srgb, var(--cat) 26%, var(--color-surface));
+  }
+
+  /* Texts of a page while the application starts */
+  .static-page {
+    max-width: 48rem;
+    margin-inline: auto;
+    padding: 1.5rem 1rem;
+    line-height: 1.625;
+  }
+
+  .static-page :is(h1, h2, h3) {
+    margin-top: 1.5rem;
+    font-weight: 700;
+  }
+
+  .static-page h1 {
+    font-size: 1.5rem;
+  }
+
+  .static-page :is(ol, ul) {
+    padding-left: 1.25rem;
+    list-style: disc;
   }
 
   .btn-primary {

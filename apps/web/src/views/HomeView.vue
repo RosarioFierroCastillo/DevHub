@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, ref, watchEffect } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 import type { ToolCategory } from '@/core/contracts';
 import { CATEGORY_ORDER } from '@/i18n/messages';
@@ -10,10 +10,12 @@ import {
   findToolById,
   getAllRegisteredTools,
 } from '@/tools/registry';
+import { setHead } from '@/core/seo/head';
+import AdSlot from '@/components/ads/AdSlot.vue';
 import ToolCard from '@/components/catalog/ToolCard.vue';
 import FileIcon from '@/components/catalog/FileIcon.vue';
 import { CATEGORY_ICONS } from '@/components/catalog/icons';
-import { Search, Star, Clock } from '@lucide/vue';
+import { Search, Star, Clock, Eye, ShieldCheck, Zap } from '@lucide/vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -94,15 +96,14 @@ const recentTools = computed(() =>
     .filter((item): item is NonNullable<typeof item> => item !== null)
 );
 
-watch(
-  () => [store.brandConfig.brand.name, store.brandConfig.brand.tagline],
-  ([name, tagline]) => {
-    if (typeof document !== 'undefined') {
-      document.title = `${name} — ${tagline}`;
-    }
-  },
-  { immediate: true }
-);
+watchEffect(() => {
+  const { name, tagline, siteUrl } = store.brandConfig.brand;
+  setHead({ title: `${name} — ${tagline}`, description: `${t('home.heroTitle')}. ${t('home.heroText')}`, path: '/' }, siteUrl);
+});
+
+/** Ads go between categories, never at the start or next to the search */
+const AD_AFTER = [1, 5];
+const WHY = [['why1', ShieldCheck], ['why2', Zap], ['why3', Eye]] as const;
 </script>
 
 <template>
@@ -203,12 +204,15 @@ watch(
         </button>
       </div>
 
-      <section v-for="group in groups" :key="group.id" class="space-y-4" :aria-labelledby="`group-${group.id}`">
-        <h2 :id="`group-${group.id}`" class="text-xl font-bold text-text">{{ t(`cat.${group.id}`) }}</h2>
-        <div class="tool-grid">
-          <ToolCard v-for="item in group.tools" :key="item.manifest.id" :manifest="item.manifest" />
-        </div>
-      </section>
+      <template v-for="(group, i) in groups" :key="group.id">
+        <section class="space-y-4" :aria-labelledby="`group-${group.id}`">
+          <h2 :id="`group-${group.id}`" class="text-xl font-bold text-text">{{ t(`cat.${group.id}`) }}</h2>
+          <div class="tool-grid">
+            <ToolCard v-for="item in group.tools" :key="item.manifest.id" :manifest="item.manifest" />
+          </div>
+        </section>
+        <AdSlot v-if="!isFiltered && AD_AFTER.includes(i)" place="home" :variant="AD_AFTER.indexOf(i) * 2" />
+      </template>
     </div>
 
     <section v-else class="panel-card p-10 text-center space-y-3">
@@ -216,6 +220,21 @@ watch(
       <button type="button" class="btn-secondary text-xs" @click="clearFilters">
         {{ t('home.clearFilters') }}
       </button>
+    </section>
+
+    <section v-if="!isFiltered" class="space-y-5 border-t border-border pt-10" aria-labelledby="why">
+      <h2 id="why" class="text-xl font-bold text-text">{{ t('home.why', { name: store.brandConfig.brand.name }) }}</h2>
+      <div class="grid gap-6 md:grid-cols-3">
+        <div v-for="[key, icon] in WHY" :key="key" class="space-y-1.5">
+          <component :is="icon" class="w-6 h-6 text-primary" aria-hidden="true" />
+          <h3 class="font-semibold text-text">{{ t(`home.${key}.title`) }}</h3>
+          <p class="text-sm text-muted leading-relaxed">{{ t(`home.${key}.text`) }}</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-3">
+        <RouterLink to="/nosotros" class="btn-secondary">{{ t('nav.about') }}</RouterLink>
+        <RouterLink to="/preguntas-frecuentes" class="btn-secondary">{{ t('nav.faq') }}</RouterLink>
+      </div>
     </section>
   </div>
 </template>
@@ -287,22 +306,6 @@ watch(
 
 .category-tile[aria-pressed='true'] .category-tile__count {
   color: white;
-}
-
-.tool-chip {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.375rem 0.75rem;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: var(--color-text);
-  background-color: color-mix(in srgb, var(--cat) 13%, var(--color-surface));
-  border-radius: 999px;
-  transition: background-color 150ms ease;
-}
-
-.tool-chip:hover {
-  background-color: color-mix(in srgb, var(--cat) 26%, var(--color-surface));
 }
 
 @media (prefers-reduced-motion: reduce) {
